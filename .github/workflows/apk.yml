@@ -56,6 +56,13 @@ jobs:
       - name: Crea il progetto Android
         run: npx cap add android
 
+      # SoleCasa: permessi di posizione per il pulsante GPS
+      - name: Aggiunge i permessi di posizione
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i 's|</manifest>|    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n</manifest>|' "$MANIFEST"
+          grep -q ACCESS_FINE_LOCATION "$MANIFEST"
+
       # Se c'è icon-512.png diventa l'icona dell'app, altrimenti resta quella predefinita
       - name: Aggiunge l'icona
         run: |
