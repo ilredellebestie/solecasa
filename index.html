@@ -432,50 +432,18 @@
     /* ============================================================
        VISTA CONFRONTO
        ============================================================ */
-    .compare-wrap {
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    table.compare-table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 680px;
-    }
-
-    table.compare-table th,
-    table.compare-table td {
-      padding: 12px 14px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-      font-size: 0.86rem;
-    }
-
-    table.compare-table th.row-label {
-      width: 185px;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--bg-soft);
-      position: sticky;
-      left: 0;
-      z-index: 2;
-    }
-
-    table.compare-table thead th {
-      background: var(--bg-soft);
-      font-size: 0.92rem;
-      font-weight: 700;
-    }
-
-    table.compare-table tr:last-child th,
-    table.compare-table tr:last-child td {
-      border-bottom: none;
-    }
+    .cmp { display: flex; flex-direction: column; gap: 14px; max-width: 660px; margin: 0 auto; }
+    .cmp-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+    .cmp-box h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-text); margin-bottom: 6px; }
+    .cmp-box .season-pills { margin-bottom: 10px; }
+    .cmp-row { padding: 9px 0; border-top: 1px solid var(--border); }
+    .cmp-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.9rem; }
+    .cmp-line > span:last-child { text-align: right; }
+    .cmp-bar { height: 10px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; margin: 6px 0 4px; }
+    .cmp-bar div { height: 100%; background: var(--accent); }
+    .cmp-sub { font-size: 0.8rem; color: var(--text-muted); }
+    .cmp-row summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+    .cmp-row details p { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; white-space: pre-line; }
 
     .humidity-dots {
       display: inline-flex;
@@ -849,6 +817,7 @@
        ============================================================ */
     const STORAGE_KEY = "solecasa_houses_v1";
     const THEME_KEY = "solecasa_theme_v1";
+    const COMPARE_KEY = "solecasa_compare_v1";
 
     const DEFAULT_LAT = 45.88; // Omegna / Nord Italia
     const DEFAULT_LON = 8.40;
@@ -1304,9 +1273,7 @@
 
     function horizonBlock(h) {
       const hz = h.horizon;
-      // il profilo vale solo per le coordinate con cui è stato calcolato
-      const valid = hz && Array.isArray(hz.angles) && hz.angles.length === 360 / HZ_STEP &&
-                    hz.lat === Number(h.lat ?? DEFAULT_LAT) && hz.lon === Number(h.lon ?? DEFAULT_LON);
+      const valid = hasHorizon(h);
       const busy = horizonLoading.has(h.id);
       const btn = `<button type="button" class="btn-sm" ${busy ? "disabled" : ""} onclick="loadHorizon('${h.id}')">
         ${busy ? "Calcolo in corso…" : valid ? "Ricalcola" : "⛰ Calcola montagne"}</button>`;
@@ -1340,7 +1307,7 @@
       const h = houses.find(x => x.id === id);
       if (!h || horizonLoading.has(id)) return;
       horizonLoading.add(id);
-      renderCards();
+      render();
       try {
         const result = await computeHorizon(Number(h.lat ?? DEFAULT_LAT), Number(h.lon ?? DEFAULT_LON));
         const current = houses.find(x => x.id === id);
@@ -1352,7 +1319,7 @@
         showToast(e.message === "LIMIT" ? "Troppe richieste, riprova tra un minuto" : "Calcolo non riuscito: controlla internet");
       } finally {
         horizonLoading.delete(id);
-        renderCards();
+        render();
       }
     };
 
@@ -1527,6 +1494,31 @@
       }).join("")}</div>`;
     }
 
+    // Il profilo vale solo per le coordinate con cui è stato calcolato
+    function hasHorizon(h) {
+      const hz = h.horizon;
+      return !!(hz && Array.isArray(hz.angles) && hz.angles.length === 360 / HZ_STEP &&
+                hz.lat === Number(h.lat ?? DEFAULT_LAT) && hz.lon === Number(h.lon ?? DEFAULT_LON));
+    }
+
+    // Data unica per tutte le case del confronto
+    function loadCompareDate() {
+      try {
+        return JSON.parse(localStorage.getItem(COMPARE_KEY)) || { selectedSeason: "win" };
+      } catch (e) {
+        return { selectedSeason: "win" };
+      }
+    }
+    let compareDate = loadCompareDate();
+
+    window.setCompareDate = function(seasonId, customDate) {
+      compareDate = seasonId === "custom"
+        ? (customSeason(customDate) ? { selectedSeason: "custom", customDate } : { selectedSeason: "win" })
+        : { selectedSeason: seasonId };
+      localStorage.setItem(COMPARE_KEY, JSON.stringify(compareDate));
+      renderCompare(houses.filter(h => h.compare));
+    };
+
     function renderCompare(list) {
       const container = document.getElementById("viewCompare");
       if (list.length === 0) {
@@ -1539,53 +1531,69 @@
         return;
       }
 
-      const rows = [
-        {
-          label: "Indice Sole & Luce",
-          render: h => {
-            const s = calcSunScore(h);
-            return `<span class="score-badge ${scoreClass(s)}" style="display:inline-block; min-width:52px; padding:4px 9px;">${s}/100</span>`;
-          }
-        },
+      const season = getSeason(compareDate);
+      const sunRows = list.map(h => {
+        if (!hasHorizon(h)) return { h, minutes: -1 };
+        const path = sunPath(h.horizon.lat, h.horizon.lon, season, h.horizon.angles.map(Number));
+        const daylight = sunPath(h.horizon.lat, h.horizon.lon, season, Array(360 / HZ_STEP).fill(0)).minutes;
+        return { h, minutes: path.minutes, intervals: path.intervals, share: daylight ? Math.min(100, path.minutes / daylight * 100) : 0 };
+      }).sort((a, b) => b.minutes - a.minutes);
+
+      const sunHtml = sunRows.map(r => {
+        const name = `<strong>${escapeHtml(r.h.name)}</strong>`;
+        if (r.minutes < 0) {
+          const busy = horizonLoading.has(r.h.id);
+          return `<div class="cmp-row"><div class="cmp-line"><span>${name}</span>
+            <button type="button" class="btn-sm" ${busy ? "disabled" : ""} onclick="loadHorizon('${r.h.id}')">${busy ? "Calcolo in corso…" : "⛰ Calcola montagne"}</button></div></div>`;
+        }
+        return `<div class="cmp-row">
+          <div class="cmp-line"><span>${name}</span><strong>${formatDuration(r.minutes / 60)}</strong></div>
+          <div class="cmp-bar"><div style="width:${r.share.toFixed(1)}%"></div></div>
+          <div class="cmp-sub">${r.minutes ? formatIntervals(r.intervals) : "Il sole non supera i monti"}</div>
+        </div>`;
+      }).join("");
+
+      const fields = [
+        { label: "Indice Sole (con ore stimate)", render: h => {
+            const v = calcSunScore(h);
+            return `<span class="score-badge ${scoreClass(v)}" style="display:inline-block; min-width:52px; padding:3px 9px;">${v}/100</span>`;
+          } },
         { label: "Prezzo", render: h => `<strong>${formatPrice(h.price)}</strong>` },
+        { label: "Esposizione principale", render: h => `<strong>${escapeHtml(h.exposure)}</strong>` },
         { label: "Piano", render: h => escapeHtml(h.floor || "—") },
-        { label: "Esposizione", render: h => `<strong>${h.exposure}</strong>` },
-        { label: "Sole Inverno (reale)", render: h => `<strong>${h.winterHours ?? 0} ore</strong>` },
-        { label: "Sole Estate (reale)", render: h => `${h.summerHours ?? 0} ore` },
-        {
-          label: "Ostacoli",
-          render: h => (h.obstacles && h.obstacles.length)
-            ? h.obstacles.map(o => `<span class="chip chip-warn" style="margin:2px 2px 0 0; display:inline-block;">${escapeHtml(o)}</span>`).join("")
-            : `<span style="color:var(--good); font-weight:600;">Nessuno</span>`
-        },
-        {
-          label: "Umidità / Freddo (1–5)",
-          render: h => {
-            const v = Number(h.humidity || 3);
-            return `<span class="humidity-dots" title="${v}/5">${"●".repeat(v)}${"○".repeat(5 - v)}</span> <small style="color:var(--text-muted)">(${v}/5)</small>`;
-          }
-        },
-        { label: "Note visita", render: h => escapeHtml(h.notes || "—") }
+        { label: "Umidità / Freddo", render: h => {
+            const v = Math.min(5, Math.max(1, Number(h.humidity || 3)));
+            return `<span class="humidity-dots">${"●".repeat(v)}${"○".repeat(5 - v)}</span> ${v}/5`;
+          } },
+        { label: "Ostacoli", render: h => (h.obstacles && h.obstacles.length) ? h.obstacles.map(escapeHtml).join(", ") : "Nessuno" }
       ];
 
       container.innerHTML = `
-        <div class="compare-wrap">
-          <table class="compare-table">
-            <thead>
-              <tr>
-                <th class="row-label">Caratteristica</th>
-                ${list.map(h => `<th>${escapeHtml(h.name)}</th>`).join("")}
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map(r => `
-                <tr>
-                  <th class="row-label">${r.label}</th>
-                  ${list.map(h => `<td>${r.render(h)}</td>`).join("")}
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
+        <div class="cmp">
+          <div class="cmp-box">
+            <h3>Sole oltre i monti · ${season.id === "custom" ? season.label : season.label + " (" + season.full + ")"}</h3>
+            <div class="season-pills">
+              ${SEASONS.map(s => `<button type="button" class="season-pill ${s.id === season.id ? "active" : ""}" onclick="setCompareDate('${s.id}')">${s.label}</button>`).join("")}
+            </div>
+            <div class="date-row" style="margin-bottom:10px;">
+              <label for="cmpDate">Altra data</label>
+              <input type="date" id="cmpDate" class="${season.id === "custom" ? "active" : ""}"
+                     value="${season.id === "custom" ? escapeHtml(compareDate.customDate) : ""}" onchange="setCompareDate('custom', this.value)" />
+            </div>
+            ${sunHtml}
+            <div class="cmp-sub">Barra piena = sole per tutto il giorno, senza monti.</div>
+          </div>
+
+          ${fields.map(f => `
+            <div class="cmp-box">
+              <h3>${f.label}</h3>
+              ${list.map(h => `<div class="cmp-row"><div class="cmp-line"><span>${escapeHtml(h.name)}</span><span>${f.render(h)}</span></div></div>`).join("")}
+            </div>`).join("")}
+
+          <div class="cmp-box">
+            <h3>Note visita</h3>
+            ${list.map(h => `<div class="cmp-row"><details><summary>${escapeHtml(h.name)}</summary><p>${escapeHtml(h.notes || "Nessuna nota")}</p></details></div>`).join("")}
+          </div>
         </div>
       `;
     }
