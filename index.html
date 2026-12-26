@@ -1,282 +1,1487 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Nome app</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SoleCasa — Confronto Esposizione Solare</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0 auto; max-width: 600px; background: #fff; color: #222;
-           padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); }
-    input[type=text], button { font: inherit; padding: 10px 14px; }
-    form { display: flex; gap: 8px; }
-    form input { flex: 1; min-width: 0; }
-    ul { list-style: none; padding: 0; }
-    li { display: flex; justify-content: space-between; align-items: center; gap: 8px;
-         padding: 8px 0; border-bottom: 1px solid #ddd; }
-    section { margin-top: 24px; }
-    #warning { background: #fff3cd; padding: 12px; }
-    .hidden { display: none; }
+    /* ============================================================
+       DESIGN TOKENS & TEMA (Chiari caldi neutri + supporto Dark Mode)
+       ============================================================ */
+    :root {
+      --bg: #f6f4ef;
+      --bg-elev: #ffffff;
+      --bg-soft: #efebe2;
+      --text: #1f2421;
+      --text-muted: #5f6660;
+      --border: #dfd8ca;
+      --accent: #d97706;         /* Ambra solare */
+      --accent-hover: #b45309;
+      --accent-soft: #fef3c7;
+      --accent-text: #92400e;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --mid: #b45309;
+      --mid-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --danger: #dc2626;
+      --shadow: 0 4px 20px rgba(31, 36, 33, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121513;
+      --bg-elev: #1b201d;
+      --bg-soft: #252c28;
+      --text: #f3f1eb;
+      --text-muted: #a3ada6;
+      --border: #313a34;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --accent-text: #fcd34d;
+      --good: #4ade80;
+      --good-bg: rgba(74, 222, 128, 0.15);
+      --mid: #fbbf24;
+      --mid-bg: rgba(251, 191, 36, 0.15);
+      --bad: #f87171;
+      --bad-bg: rgba(248, 113, 113, 0.15);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 64px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       HEADER & NAVIGAZIONE
+       ============================================================ */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       PULSANTI & INPUT
+       ============================================================ */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      padding: 9px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+      min-height: 40px;
+    }
+
+    button:hover { background: var(--bg-soft); }
+    button:active { transform: translateY(1px); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+    }
+    .btn-ghost:hover { background: var(--bg-soft); }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+    }
+    .btn-danger:hover {
+      background: var(--bad-bg);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      min-height: 34px;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      font-size: 0.92rem;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    textarea { resize: vertical; min-height: 78px; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    /* ============================================================
+       TOOLBAR & TABS
+       ============================================================ */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 20px 0 16px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg-soft);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: 9px;
+      color: var(--text-muted);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-elev);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filters select {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      background: var(--bg-elev);
+    }
+
+    /* ============================================================
+       CARDS CASE
+       ============================================================ */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .card-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .score-badge {
+      flex-shrink: 0;
+      border-radius: 12px;
+      padding: 6px 10px;
+      text-align: center;
+      min-width: 62px;
+      font-weight: 800;
+    }
+
+    .score-badge .num { font-size: 1.25rem; line-height: 1; }
+    .score-badge .lbl { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.85; }
+    .score-good { background: var(--good-bg); color: var(--good); }
+    .score-mid  { background: var(--mid-bg);  color: var(--mid); }
+    .score-bad  { background: var(--bad-bg);  color: var(--bad); }
+
+    .card-visual {
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      gap: 14px;
+      align-items: center;
+      background: var(--bg-soft);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .compass-wrap {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+    }
+
+    .astro-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat {
+      background: var(--bg-elev);
+      border-radius: 9px;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-k { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .stat-v { font-size: 0.88rem; font-weight: 700; margin-top: 1px; }
+
+    .season-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .season-pill {
+      padding: 5px 4px;
+      font-size: 0.72rem;
+      min-height: 30px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .season-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .chip-warn {
+      background: var(--mid-bg);
+      color: var(--mid);
+      border-color: transparent;
+    }
+
+    .card-notes {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 9px 11px;
+      border: 1px dashed var(--border);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .compare-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .compare-toggle input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
+
+    /* ============================================================
+       VISTA CONFRONTO
+       ============================================================ */
+    .compare-wrap {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    table.compare-table th,
+    table.compare-table td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      font-size: 0.86rem;
+    }
+
+    table.compare-table th.row-label {
+      width: 185px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-soft);
+      position: sticky;
+      left: 0;
+      z-index: 2;
+    }
+
+    table.compare-table thead th {
+      background: var(--bg-soft);
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    table.compare-table tr:last-child th,
+    table.compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .humidity-dots {
+      display: inline-flex;
+      gap: 3px;
+      font-size: 0.95rem;
+    }
+
+    /* ============================================================
+       MODALE FORM
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 20, 17, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 0;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 680px) {
+      .modal-backdrop { align-items: center; padding: 20px; }
+    }
+
+    .modal {
+      background: var(--bg-elev);
+      width: 100%;
+      max-width: 660px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      padding: 20px;
+    }
+
+    @media (min-width: 680px) {
+      .modal { border-radius: 20px; padding: 24px; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-header h2 { font-size: 1.15rem; font-weight: 800; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+      .form-grid.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-text);
+      margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .checkbox-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-pill input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       EMPTY STATE & TOAST
+       ============================================================ */
+    .empty {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-elev);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .empty h3 { color: var(--text); margin: 10px 0 6px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2421;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 200;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #f3f1eb;
+      color: #121513;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <h1 id="appTitle"></h1>
-  <p id="warning" class="hidden">I dati salvati erano illeggibili: ne ho tenuto una copia e sono ripartito da zero.</p>
-  <form id="addForm">
-    <input type="text" id="newItem" placeholder="Nuova voce" autocomplete="off" required>
-    <button type="submit">Aggiungi</button>
-  </form>
-  <ul id="list"></ul>
-  <p id="message" role="status"></p>
 
-  <!-- BASE: dati e schermata -->
+  <!-- HEADER -->
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>SoleCasa</h1>
+          <p>Confronto sole, ombre e note per le tue visite</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnExport" class="btn-sm" title="Esporta backup JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Esporta</span>
+        </button>
+        <button id="btnImport" class="btn-sm" title="Importa backup JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Importa</span>
+        </button>
+        <input id="fileImport" type="file" accept="application/json" class="hidden" />
+        <button id="btnTheme" class="btn-sm" title="Cambia tema chiaro/scuro" aria-label="Cambia tema">
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button id="btnAdd" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>Nuova casa</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENUTO PRINCIPALE -->
+  <main class="container">
+    <div class="toolbar">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="cards" role="tab">Schede (<span id="countAll">0</span>)</button>
+        <button class="tab-btn" data-tab="compare" role="tab">Confronta (<span id="countCompare">0</span>)</button>
+      </div>
+
+      <div class="filters" id="cardsFilters">
+        <select id="filterExposure" aria-label="Filtra per esposizione">
+          <option value="ALL">Tutte le esposizioni</option>
+          <option value="S">Sud (S)</option>
+          <option value="SE">Sud-Est (SE)</option>
+          <option value="SO">Sud-Ovest (SO)</option>
+          <option value="E">Est (E)</option>
+          <option value="O">Ovest (O)</option>
+          <option value="NE">Nord-Est (NE)</option>
+          <option value="NO">Nord-Ovest (NO)</option>
+          <option value="N">Nord (N)</option>
+        </select>
+
+        <select id="sortBy" aria-label="Ordina per">
+          <option value="score_desc">Ordina: Indice Sole ↓</option>
+          <option value="score_asc">Ordina: Indice Sole ↑</option>
+          <option value="price_asc">Ordina: Prezzo ↑</option>
+          <option value="price_desc">Ordina: Prezzo ↓</option>
+          <option value="winter_desc">Ordina: Sole inverno ↓</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- VISTA SCHEDE -->
+    <section id="viewCards"></section>
+
+    <!-- VISTA CONFRONTO -->
+    <section id="viewCompare" class="hidden"></section>
+  </main>
+
+  <!-- MODALE AGGIUNGI / MODIFICA CASA -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Nuova casa</h2>
+        <button id="btnCloseModal" class="btn-ghost btn-sm" aria-label="Chiudi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <form id="houseForm">
+        <input type="hidden" id="fId" />
+
+        <div class="section-title">Dati principali</div>
+        <div class="form-grid cols-2">
+          <div>
+            <label for="fName">Nome / Indirizzo *</label>
+            <input id="fName" type="text" required placeholder="es. Trilocale Vista Lago, Via Roma 12" />
+          </div>
+          <div>
+            <label for="fPrice">Prezzo (€)</label>
+            <input id="fPrice" type="number" min="0" step="1000" placeholder="es. 165000" />
+          </div>
+        </div>
+
+        <div class="form-grid cols-3" style="margin-top: 12px;">
+          <div>
+            <label for="fFloor">Piano</label>
+            <input id="fFloor" type="text" placeholder="es. 2° con asc." />
+          </div>
+          <div>
+            <label for="fLat">Latitudine</label>
+            <input id="fLat" type="number" step="0.0001" placeholder="45.88" />
+          </div>
+          <div>
+            <label for="fLon">Longitudine</label>
+            <input id="fLon" type="number" step="0.0001" placeholder="8.40" />
+          </div>
+        </div>
+
+        <div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+          <button type="button" id="btnUseGps" class="btn-sm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>
+            Usa GPS attuale
+          </button>
+        </div>
+
+        <div class="section-title">Esposizione & Sole reale sul posto</div>
+        <div class="form-grid cols-2">
+          <div>
+            <label for="fExposure">Esposizione principale</label>
+            <select id="fExposure">
+              <option value="S">Sud (S)</option>
+              <option value="SE">Sud-Est (SE)</option>
+              <option value="SO">Sud-Ovest (SO)</option>
+              <option value="E">Est (E)</option>
+              <option value="O">Ovest (O)</option>
+              <option value="NE">Nord-Est (NE)</option>
+              <option value="NO">Nord-Ovest (NO)</option>
+              <option value="N">Nord (N)</option>
+            </select>
+          </div>
+          <div>
+            <label for="fHumidity">Umidità / Freddo percepito (1 = caldo/asciutto, 5 = umido/freddo)</label>
+            <select id="fHumidity">
+              <option value="1">1 — Molto asciutta e calda</option>
+              <option value="2">2 — Buona, poco fredda</option>
+              <option value="3">3 — Nella media</option>
+              <option value="4">4 — Piuttosto fresca/umida</option>
+              <option value="5">5 — Fredda o con segni di umidità</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid cols-2" style="margin-top: 12px;">
+          <div>
+            <label for="fWinterHrs">Sole diretto stimato — Inverno (ore)</label>
+            <input id="fWinterHrs" type="number" min="0" max="12" step="0.5" placeholder="es. 3.5" />
+          </div>
+          <div>
+            <label for="fSummerHrs">Sole diretto stimato — Estate (ore)</label>
+            <input id="fSummerHrs" type="number" min="0" max="16" step="0.5" placeholder="es. 7.5" />
+          </div>
+        </div>
+
+        <div class="section-title">Ostacoli rilevati</div>
+        <div class="checkbox-grid" id="obstaclesGroup">
+          <label class="check-pill"><input type="checkbox" value="Palazzi" /> Palazzi vicini</label>
+          <label class="check-pill"><input type="checkbox" value="Montagne/Colline" /> Montagne / Colline</label>
+          <label class="check-pill"><input type="checkbox" value="Alberi" /> Alberi alti</label>
+          <label class="check-pill"><input type="checkbox" value="Balcone profondo" /> Balcone profondo</label>
+        </div>
+
+        <div class="section-title">Note dalla visita</div>
+        <textarea id="fNotes" placeholder="Es. Cucina luminosa al mattino, zona giorno in ombra dopo le 15:00 in inverno. Doppi vetri recenti, nessuna traccia di muffa negli angoli."></textarea>
+
+        <div class="modal-footer">
+          <button type="button" id="btnCancelModal">Annulla</button>
+          <button type="submit" class="btn-primary">Salva casa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
   <script>
-    // DA CAMBIARE per ogni app. La chiave deve essere unica: sul web le app
-    // pubblicate sullo stesso indirizzo GitHub Pages condividono la memoria.
-    const APP_NAME = 'Nome app';
-    const STORAGE_KEY = 'nomeapp_v1';
-    const FORMAT_VERSION = 1;
+    /* ============================================================
+       COSTANTI & STATO
+       ============================================================ */
+    const STORAGE_KEY = "solecasa_houses_v1";
+    const THEME_KEY = "solecasa_theme_v1";
 
-    const changeListeners = [];
-    let corruptDataFound = false;
-    let state = loadState();
+    const DEFAULT_LAT = 45.88; // Omegna / Nord Italia
+    const DEFAULT_LON = 8.40;
 
-    function createDefaultState() {
-      return { formatVersion: FORMAT_VERSION, items: [] };
+    // 4 date chiave (mese 1-12, giorno, offset fuso orario CET/CEST approssimato per Italia)
+    const SEASONS = [
+      { id: "win", label: "21 Dic", full: "Solstizio d'Inverno", dayOfYear: 355, tz: 1 },
+      { id: "spr", label: "21 Mar", full: "Equinozio Primavera", dayOfYear: 80,  tz: 1 },
+      { id: "sum", label: "21 Giu", full: "Solstizio d'Estate",  dayOfYear: 172, tz: 2 },
+      { id: "aut", label: "21 Set", full: "Equinozio Autunno",   dayOfYear: 264, tz: 2 }
+    ];
+
+    const EXPOSURE_AZIMUTH = {
+      N: 0, NE: 45, E: 90, SE: 135, S: 180, SO: 225, O: 270, NO: 315
+    };
+
+    const EXPOSURE_BASE_SCORE = {
+      S: 100, SE: 88, SO: 88, E: 65, O: 65, NE: 35, NO: 35, N: 15
+    };
+
+    const OBSTACLE_PENALTY = {
+      "Palazzi": 12,
+      "Montagne/Colline": 14,
+      "Alberi": 8,
+      "Balcone profondo": 7
+    };
+
+    // Dati di esempio al primo avvio
+    const SAMPLE_HOUSES = [
+      {
+        id: "sample-1",
+        name: "Bilocale Collina Soleggiata",
+        price: 148000,
+        floor: "2° piano",
+        lat: 45.88,
+        lon: 8.40,
+        exposure: "SO",
+        winterHours: 4.5,
+        summerHours: 8.0,
+        humidity: 2,
+        obstacles: ["Montagne/Colline"],
+        notes: "Molto luminosa fino a tardo pomeriggio in estate. In inverno il sole scende dietro il crinale verso le 15:30, ma resta asciutta e ben esposta.",
+        selectedSeason: "win",
+        compare: true
+      },
+      {
+        id: "sample-2",
+        name: "Trilocale Centro Storico",
+        price: 125000,
+        floor: "1° piano",
+        lat: 45.88,
+        lon: 8.40,
+        exposure: "NE",
+        winterHours: 1.0,
+        summerHours: 3.5,
+        humidity: 4,
+        obstacles: ["Palazzi", "Balcone profondo"],
+        notes: "Prezzo ottimo e comoda ai servizi, però il palazzo di fronte toglie quasi tutta la luce diretta in inverno. Fresca d'estate, da valutare costi riscaldamento.",
+        selectedSeason: "win",
+        compare: true
+      }
+    ];
+
+    let houses = [];
+    let activeTab = "cards";
+
+    /* ============================================================
+       CALCOLO ASTRONOMICO SOLARE (JS puro, formule NOAA semplificate)
+       ============================================================ */
+    function degToRad(d) { return (d * Math.PI) / 180; }
+    function radToDeg(r) { return (r * 180) / Math.PI; }
+
+    function formatTime(hoursFloat) {
+      let h = Math.floor(hoursFloat);
+      let m = Math.round((hoursFloat - h) * 60);
+      if (m === 60) { m = 0; h += 1; }
+      h = ((h % 24) + 24) % 24;
+      return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
     }
 
-    // DA ADATTARE quando cambia la struttura dei dati
-    function isValidState(data) {
-      return Boolean(data) && data.formatVersion === FORMAT_VERSION && Array.isArray(data.items)
-        && data.items.every(i => i && typeof i.id === 'string' && typeof i.text === 'string');
+    function formatDuration(hoursFloat) {
+      const h = Math.floor(hoursFloat);
+      const m = Math.round((hoursFloat - h) * 60);
+      return `${h}h ${String(m).padStart(2, "0")}m`;
     }
 
-    function loadState() {
-      let raw = null;
+    function calcSolarData(lat, lon, season) {
+      const N = season.dayOfYear;
+      const tz = season.tz;
+
+      // Angolo frazionario dell'anno (rad)
+      const gamma = ((2 * Math.PI) / 365) * (N - 1);
+
+      // Equazione del tempo (minuti)
+      const eqTime = 229.18 * (
+        0.000075 +
+        0.001868 * Math.cos(gamma) -
+        0.032077 * Math.sin(gamma) -
+        0.014615 * Math.cos(2 * gamma) -
+        0.040849 * Math.sin(2 * gamma)
+      );
+
+      // Declinazione solare (rad)
+      const decl =
+        0.006918 -
+        0.399912 * Math.cos(gamma) +
+        0.070257 * Math.sin(gamma) -
+        0.006758 * Math.cos(2 * gamma) +
+        0.000907 * Math.sin(2 * gamma) -
+        0.002697 * Math.cos(3 * gamma) +
+        0.00148 * Math.sin(3 * gamma);
+
+      const latRad = degToRad(lat);
+      // Angolo di alba/tramonto con rifrazione standard (90.833°)
+      const cosHa =
+        Math.cos(degToRad(90.833)) / (Math.cos(latRad) * Math.cos(decl)) -
+        Math.tan(latRad) * Math.tan(decl);
+
+      const clampedCosHa = Math.max(-1, Math.min(1, cosHa));
+      const haDeg = radToDeg(Math.acos(clampedCosHa));
+
+      // Mezzogiorno solare locale (ore)
+      const solarNoonMin = 720 - 4 * lon - eqTime + tz * 60;
+      const solarNoon = solarNoonMin / 60;
+
+      const daylightHrs = (2 * haDeg) / 15;
+      const sunrise = solarNoon - daylightHrs / 2;
+      const sunset = solarNoon + daylightHrs / 2;
+
+      // Altezza massima del sole a mezzogiorno (gradi)
+      const maxAlt = 90 - Math.abs(lat - radToDeg(decl));
+
+      // Azimut teorico alba e tramonto (0=Nord, 90=Est, 180=Sud, 270=Ovest)
+      const cosAzSunrise = Math.max(-1, Math.min(1,
+        (Math.sin(decl) - Math.sin(latRad) * Math.sin(degToRad(-0.833))) /
+        (Math.cos(latRad) * Math.cos(degToRad(-0.833)))
+      ));
+      const azSunrise = radToDeg(Math.acos(cosAzSunrise));
+      const azSunset = 360 - azSunrise;
+
+      return {
+        sunrise: formatTime(sunrise),
+        solarNoon: formatTime(solarNoon),
+        sunset: formatTime(sunset),
+        daylight: formatDuration(daylightHrs),
+        maxAlt: maxAlt.toFixed(1),
+        azSunrise,
+        azSunset
+      };
+    }
+
+    /* ============================================================
+       INDICE SOLE & LUCE (0–100)
+       ============================================================ */
+    function calcSunScore(h) {
+      const expScore = EXPOSURE_BASE_SCORE[h.exposure] ?? 50;
+      // Sole inverno: peso principale (7+ ore = 100 punti)
+      const winterScore = Math.min(100, (Number(h.winterHours || 0) / 7) * 100);
+      // Sole estate: peso secondario (10+ ore = 100 punti)
+      const summerScore = Math.min(100, (Number(h.summerHours || 0) / 10) * 100);
+
+      let total = expScore * 0.35 + winterScore * 0.50 + summerScore * 0.15;
+
+      // Penalità ostacoli
+      const penalty = (h.obstacles || []).reduce((acc, o) => acc + (OBSTACLE_PENALTY[o] || 0), 0);
+      total -= penalty * 0.6;
+
+      return Math.round(Math.max(0, Math.min(100, total)));
+    }
+
+    function scoreClass(score) {
+      if (score >= 70) return "score-good";
+      if (score >= 42) return "score-mid";
+      return "score-bad";
+    }
+
+    /* ============================================================
+       SVG BUSSOLA SOLARE
+       ============================================================ */
+    function polarToXY(cx, cy, r, azimuthDeg) {
+      const rad = degToRad(azimuthDeg - 90);
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function buildCompassSVG(exposure, azSunrise, azSunset) {
+      const cx = 56, cy = 56, r = 42;
+      const sr = polarToXY(cx, cy, r, azSunrise);
+      const ss = polarToXY(cx, cy, r, azSunset);
+      // Arco diurno che passa sempre da Sud (180°) nell'emisfero Nord
+      const largeArc = (azSunset - azSunrise) > 180 ? 1 : 0;
+
+      const expAz = EXPOSURE_AZIMUTH[exposure] ?? 180;
+      const expTip = polarToXY(cx, cy, r - 8, expAz);
+      const wedgeLeft = polarToXY(cx, cy, r - 4, expAz - 22);
+      const wedgeRight = polarToXY(cx, cy, r - 4, expAz + 22);
+
+      return `
+        <svg viewBox="0 0 112 112" width="108" height="108" aria-label="Bussola solare esposizione ${exposure}">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
+          <circle cx="${cx}" cy="${cy}" r="${r - 14}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3" />
+
+          <!-- Settore esposizione casa -->
+          <path d="M ${cx} ${cy} L ${wedgeLeft.x.toFixed(1)} ${wedgeLeft.y.toFixed(1)} A ${r - 4} ${r - 4} 0 0 1 ${wedgeRight.x.toFixed(1)} ${wedgeRight.y.toFixed(1)} Z"
+                fill="var(--accent-soft)" />
+
+          <!-- Arco solare alba -> tramonto -->
+          <path d="M ${sr.x.toFixed(1)} ${sr.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${ss.x.toFixed(1)} ${ss.y.toFixed(1)}"
+                fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" />
+
+          <!-- Freccia esposizione -->
+          <line x1="${cx}" y1="${cy}" x2="${expTip.x.toFixed(1)}" y2="${expTip.y.toFixed(1)}"
+                stroke="var(--text)" stroke-width="2" stroke-linecap="round" />
+          <circle cx="${cx}" cy="${cy}" r="3" fill="var(--text)" />
+
+          <!-- Punti alba e tramonto -->
+          <circle cx="${sr.x.toFixed(1)}" cy="${sr.y.toFixed(1)}" r="4" fill="#fbbf24" stroke="var(--bg-elev)" stroke-width="1.2" />
+          <circle cx="${ss.x.toFixed(1)}" cy="${ss.y.toFixed(1)}" r="4" fill="#ea580c" stroke="var(--bg-elev)" stroke-width="1.2" />
+
+          <!-- Cardinali -->
+          <text x="${cx}" y="10" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)">N</text>
+          <text x="${cx}" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)">S</text>
+          <text x="106" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)">E</text>
+          <text x="6" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)">O</text>
+        </svg>
+      `;
+    }
+
+    /* ============================================================
+       STORAGE & UTILITY
+       ============================================================ */
+    function loadHouses() {
       try {
-        raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createDefaultState();
-        const parsed = JSON.parse(raw);
-        if (isValidState(parsed)) return parsed;
-      } catch (e) {
-        // gestito sotto
-      }
-      if (raw) {
-        try {
-          localStorage.setItem(STORAGE_KEY + '_corrotto_' + Date.now(), raw);
-        } catch (e) {
-          // memoria piena: nessuna copia possibile
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          houses = JSON.parse(raw);
+          return;
         }
-        corruptDataFound = true;
-      }
-      return createDefaultState();
+      } catch (e) {}
+      houses = JSON.parse(JSON.stringify(SAMPLE_HOUSES));
+      saveHouses();
     }
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      render();
-      changeListeners.forEach(fn => fn());
+    function saveHouses() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(houses));
     }
 
-    function showMessage(text) {
-      document.getElementById('message').textContent = text;
+    function formatPrice(p) {
+      if (!p && p !== 0) return "—";
+      return new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(p);
     }
 
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ============================================================
+       RENDERING
+       ============================================================ */
     function render() {
-      const list = document.getElementById('list');
-      list.textContent = '';
-      for (const item of state.items) {
-        const li = document.createElement('li');
-        const text = document.createElement('span');
-        text.textContent = item.text;
-        const del = document.createElement('button');
-        del.textContent = 'Elimina';
-        del.addEventListener('click', () => {
-          if (!confirm('Eliminare "' + item.text + '"?')) return;
-          state.items = state.items.filter(i => i.id !== item.id);
-          saveState();
-        });
-        li.append(text, del);
-        list.append(li);
-      }
+      document.getElementById("countAll").textContent = houses.length;
+      const compareHouses = houses.filter(h => h.compare);
+      document.getElementById("countCompare").textContent = compareHouses.length;
+
+      renderCards();
+      renderCompare(compareHouses);
     }
 
-    document.getElementById('addForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const input = document.getElementById('newItem');
-      const text = input.value.trim();
-      if (!text) return;
-      state.items.push({ id: String(Date.now()), text });
-      input.value = '';
-      saveState();
-    });
+    function getFilteredSortedHouses() {
+      const exp = document.getElementById("filterExposure").value;
+      const sort = document.getElementById("sortBy").value;
 
-    document.title = APP_NAME;
-    document.getElementById('appTitle').textContent = APP_NAME;
-    document.getElementById('warning').classList.toggle('hidden', !corruptDataFound);
-    render();
-  </script>
+      let list = houses.slice();
+      if (exp !== "ALL") list = list.filter(h => h.exposure === exp);
 
-  <!-- INIZIO BACKUP (facoltativo): cancella fino a FINE BACKUP -->
-  <section>
-    <h2>Backup</h2>
-    <button id="btnExport">Esporta</button>
-    <button id="btnImport">Importa</button>
-    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
-  </section>
-  <script>
-    async function exportBackup() {
-      const fileName = STORAGE_KEY + '-' + new Date().toLocaleDateString('sv') + '.json';
-      const json = JSON.stringify(state, null, 2);
-      const title = 'Backup ' + APP_NAME;
-      try {
-        // Nell'APK: file temporaneo e menù di condivisione
-        if (window.Capacitor?.isNativePlatform?.()) {
-          const { Filesystem, Share } = window.Capacitor.Plugins;
-          const { uri } = await Filesystem.writeFile({ path: fileName, data: json, directory: 'CACHE', encoding: 'utf8' });
-          await Share.share({ title, files: [uri] });
-          showMessage('Backup condiviso');
-          return;
-        }
-        const file = new File([json], fileName, { type: 'application/json' });
-        if (navigator.canShare?.({ files: [file] })) {
-          try {
-            await navigator.share({ files: [file], title });
-            showMessage('Backup condiviso');
-            return;
-          } catch (err) {
-            if (err.name === 'AbortError') return;
-          }
-        }
-        const url = URL.createObjectURL(file);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.append(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showMessage('File di backup scaricato');
-      } catch (err) {
-        if (/cancel/i.test(err.message)) return;
-        console.error('Backup:', err);
-        showMessage('Errore: backup non salvato');
-      }
-    }
-
-    async function importBackup(file) {
-      try {
-        const data = JSON.parse(await file.text());
-        if (!isValidState(data)) {
-          alert('Il file non è un backup valido di ' + APP_NAME + '.');
-          return;
-        }
-        if (!confirm('Sostituire i dati attuali con quelli del backup?')) return;
-        state = data;
-        saveState();
-        showMessage('Backup importato');
-      } catch (err) {
-        alert('Impossibile leggere il file.');
-      }
-    }
-
-    document.getElementById('btnExport').addEventListener('click', exportBackup);
-    document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
-    document.getElementById('importFile').addEventListener('change', e => {
-      const file = e.target.files[0];
-      e.target.value = '';
-      if (file) importBackup(file);
-    });
-  </script>
-  <!-- FINE BACKUP -->
-
-  <!-- INIZIO NOTIFICHE (facoltative, solo APK): cancella fino a FINE NOTIFICHE -->
-  <section id="notifySection" class="hidden">
-    <h2>Notifiche</h2>
-    <button id="btnTestNotify">Prova notifica</button>
-  </section>
-  <script>
-    const NOTIFY_HOUR = 11;
-    const NOTIFY_DAYS = 60;
-    const TEST_NOTIFY_ID = 1000;
-    let notifyQueue = Promise.resolve();
-
-    function getNotifier() {
-      const cap = window.Capacitor;
-      if (!cap?.isNativePlatform?.()) return null;
-      return cap.Plugins.LocalNotifications || null;
-    }
-
-    async function hasNotifyPermission(notifier) {
-      let perm = await notifier.checkPermissions();
-      if (perm.display !== 'granted' && perm.display !== 'denied') {
-        perm = await notifier.requestPermissions();
-      }
-      return perm.display === 'granted';
-    }
-
-    // DA ADATTARE: testo dell'avviso per il giorno indicato, null = nessun avviso
-    function notificationFor(day) {
-      if (state.items.length === 0) return null;
-      return { title: APP_NAME, body: 'Voci in elenco: ' + state.items.length };
-    }
-
-    function buildNotifications() {
-      const list = [];
-      const now = new Date();
-      for (let i = 0; i < NOTIFY_DAYS; i++) {
-        const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i, NOTIFY_HOUR);
-        if (at <= now) continue;
-        const content = notificationFor(at);
-        if (content) list.push({ id: i + 1, ...content, schedule: { at, allowWhileIdle: true } });
-      }
+      list.sort((a, b) => {
+        if (sort === "score_desc") return calcSunScore(b) - calcSunScore(a);
+        if (sort === "score_asc")  return calcSunScore(a) - calcSunScore(b);
+        if (sort === "price_asc")  return (a.price || Infinity) - (b.price || Infinity);
+        if (sort === "price_desc") return (b.price || 0) - (a.price || 0);
+        if (sort === "winter_desc") return (b.winterHours || 0) - (a.winterHours || 0);
+        return 0;
+      });
       return list;
     }
 
-    // Cancella e riprogramma tutto, una richiesta alla volta
-    function scheduleNotifications() {
-      const notifier = getNotifier();
-      if (!notifier) return;
-      notifyQueue = notifyQueue.then(async () => {
-        if (!await hasNotifyPermission(notifier)) return;
-        const ids = Array.from({ length: NOTIFY_DAYS }, (_, i) => ({ id: i + 1 }));
-        await notifier.cancel({ notifications: ids });
-        const list = buildNotifications();
-        if (list.length > 0) await notifier.schedule({ notifications: list });
-      }).catch(err => console.error('Notifiche:', err));
-    }
+    function renderCards() {
+      const container = document.getElementById("viewCards");
+      const list = getFilteredSortedHouses();
 
-    async function sendTestNotification() {
-      const notifier = getNotifier();
-      if (!notifier) return;
-      try {
-        if (!await hasNotifyPermission(notifier)) {
-          showMessage('Notifiche bloccate: attivale nelle impostazioni di Android');
-          return;
-        }
-        await notifier.schedule({
-          notifications: [{
-            id: TEST_NOTIFY_ID,
-            title: APP_NAME,
-            body: 'Le notifiche funzionano',
-            schedule: { at: new Date(Date.now() + 10000), allowWhileIdle: true }
-          }]
-        });
-        showMessage('Arriva tra circa 10 secondi');
-      } catch (err) {
-        console.error('Notifiche:', err);
-        showMessage('Errore nella notifica di prova');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+            <h3>Nessuna casa trovata</h3>
+            <p>Aggiungi una casa con il pulsante "Nuova casa" o cambia il filtro di esposizione.</p>
+          </div>
+        `;
+        return;
       }
+
+      container.innerHTML = `<div class="grid">${list.map(h => {
+        const score = calcSunScore(h);
+        const season = SEASONS.find(s => s.id === h.selectedSeason) || SEASONS[0];
+        const solar = calcSolarData(Number(h.lat ?? DEFAULT_LAT), Number(h.lon ?? DEFAULT_LON), season);
+        const obstacles = h.obstacles || [];
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div>
+                <div class="card-title">${escapeHtml(h.name)}</div>
+                <div class="card-meta">
+                  ${formatPrice(h.price)}${h.floor ? " · " + escapeHtml(h.floor) : ""} · Esp. <strong>${h.exposure}</strong>
+                </div>
+              </div>
+              <div class="score-badge ${scoreClass(score)}" title="Indice Sole & Luce (0-100)">
+                <div class="num">${score}</div>
+                <div class="lbl">Sole</div>
+              </div>
+            </div>
+
+            <div class="season-pills">
+              ${SEASONS.map(s => `
+                <button type="button" class="season-pill ${s.id === season.id ? "active" : ""}"
+                        onclick="setHouseSeason('${h.id}', '${s.id}')" title="${s.full}">
+                  ${s.label}
+                </button>
+              `).join("")}
+            </div>
+
+            <div class="card-visual">
+              <div class="compass-wrap">
+                ${buildCompassSVG(h.exposure, solar.azSunrise, solar.azSunset)}
+              </div>
+              <div class="astro-stats">
+                <div class="stat">
+                  <div class="stat-k">Alba</div>
+                  <div class="stat-v">${solar.sunrise}</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-k">Tramonto</div>
+                  <div class="stat-v">${solar.sunset}</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-k">Mezz. solare</div>
+                  <div class="stat-v">${solar.solarNoon}</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-k">Altezza max</div>
+                  <div class="stat-v">${solar.maxAlt}°</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="chips">
+              <span class="chip">☀️ Inverno: <strong>${h.winterHours ?? 0}h</strong></span>
+              <span class="chip">🌤 Estate: <strong>${h.summerHours ?? 0}h</strong></span>
+              <span class="chip">⏱ Giorno: ${solar.daylight}</span>
+              ${obstacles.map(o => `<span class="chip chip-warn">${escapeHtml(o)}</span>`).join("")}
+            </div>
+
+            ${h.notes ? `<div class="card-notes">${escapeHtml(h.notes)}</div>` : ""}
+
+            <div class="card-footer">
+              <label class="compare-toggle">
+                <input type="checkbox" ${h.compare ? "checked" : ""} onchange="toggleCompare('${h.id}')" />
+                <span>Confronta</span>
+              </label>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn-sm" onclick="openEditModal('${h.id}')">Modifica</button>
+                <button type="button" class="btn-sm btn-danger" onclick="deleteHouse('${h.id}')">Elimina</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("")}</div>`;
     }
 
-    document.getElementById('btnTestNotify').addEventListener('click', sendTestNotification);
-    document.getElementById('notifySection').classList.toggle('hidden', !getNotifier());
-    changeListeners.push(scheduleNotifications);
-    // Riprogramma anche alla riapertura, così i 60 giorni si rinnovano
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) scheduleNotifications();
+    function renderCompare(list) {
+      const container = document.getElementById("viewCompare");
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="empty">
+            <h3>Nessuna casa selezionata per il confronto</h3>
+            <p>Torna alla scheda "Schede" e spunta "Confronta" sulle case che vuoi mettere fianco a fianco.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const rows = [
+        {
+          label: "Indice Sole & Luce",
+          render: h => {
+            const s = calcSunScore(h);
+            return `<span class="score-badge ${scoreClass(s)}" style="display:inline-block; min-width:52px; padding:4px 9px;">${s}/100</span>`;
+          }
+        },
+        { label: "Prezzo", render: h => `<strong>${formatPrice(h.price)}</strong>` },
+        { label: "Piano", render: h => escapeHtml(h.floor || "—") },
+        { label: "Esposizione", render: h => `<strong>${h.exposure}</strong>` },
+        { label: "Sole Inverno (reale)", render: h => `<strong>${h.winterHours ?? 0} ore</strong>` },
+        { label: "Sole Estate (reale)", render: h => `${h.summerHours ?? 0} ore` },
+        {
+          label: "Ostacoli",
+          render: h => (h.obstacles && h.obstacles.length)
+            ? h.obstacles.map(o => `<span class="chip chip-warn" style="margin:2px 2px 0 0; display:inline-block;">${escapeHtml(o)}</span>`).join("")
+            : `<span style="color:var(--good); font-weight:600;">Nessuno</span>`
+        },
+        {
+          label: "Umidità / Freddo (1–5)",
+          render: h => {
+            const v = Number(h.humidity || 3);
+            return `<span class="humidity-dots" title="${v}/5">${"●".repeat(v)}${"○".repeat(5 - v)}</span> <small style="color:var(--text-muted)">(${v}/5)</small>`;
+          }
+        },
+        { label: "Note visita", render: h => escapeHtml(h.notes || "—") }
+      ];
+
+      container.innerHTML = `
+        <div class="compare-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="row-label">Caratteristica</th>
+                ${list.map(h => `<th>${escapeHtml(h.name)}</th>`).join("")}
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.map(r => `
+                <tr>
+                  <th class="row-label">${r.label}</th>
+                  ${list.map(h => `<td>${r.render(h)}</td>`).join("")}
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* ============================================================
+       AZIONI UTENTE
+       ============================================================ */
+    window.setHouseSeason = function(id, seasonId) {
+      const h = houses.find(x => x.id === id);
+      if (!h) return;
+      h.selectedSeason = seasonId;
+      saveHouses();
+      render();
+    };
+
+    window.toggleCompare = function(id) {
+      const h = houses.find(x => x.id === id);
+      if (!h) return;
+      h.compare = !h.compare;
+      saveHouses();
+      render();
+    };
+
+    window.deleteHouse = function(id) {
+      const h = houses.find(x => x.id === id);
+      if (!h) return;
+      if (!confirm(`Eliminare "${h.name}"?`)) return;
+      houses = houses.filter(x => x.id !== id);
+      saveHouses();
+      render();
+      showToast("Casa eliminata");
+    };
+
+    /* ============================================================
+       MODALE FORM
+       ============================================================ */
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const houseForm = document.getElementById("houseForm");
+
+    function openAddModal() {
+      document.getElementById("modalTitle").textContent = "Nuova casa";
+      houseForm.reset();
+      document.getElementById("fId").value = "";
+      document.getElementById("fLat").value = DEFAULT_LAT;
+      document.getElementById("fLon").value = DEFAULT_LON;
+      document.getElementById("fExposure").value = "S";
+      document.getElementById("fHumidity").value = "2";
+      document.getElementById("fWinterHrs").value = "4";
+      document.getElementById("fSummerHrs").value = "8";
+      document.querySelectorAll("#obstaclesGroup input").forEach(cb => cb.checked = false);
+      modalBackdrop.classList.add("open");
+    }
+
+    window.openEditModal = function(id) {
+      const h = houses.find(x => x.id === id);
+      if (!h) return;
+      document.getElementById("modalTitle").textContent = "Modifica casa";
+      document.getElementById("fId").value = h.id;
+      document.getElementById("fName").value = h.name || "";
+      document.getElementById("fPrice").value = h.price ?? "";
+      document.getElementById("fFloor").value = h.floor || "";
+      document.getElementById("fLat").value = h.lat ?? DEFAULT_LAT;
+      document.getElementById("fLon").value = h.lon ?? DEFAULT_LON;
+      document.getElementById("fExposure").value = h.exposure || "S";
+      document.getElementById("fHumidity").value = h.humidity ?? 3;
+      document.getElementById("fWinterHrs").value = h.winterHours ?? 0;
+      document.getElementById("fSummerHrs").value = h.summerHours ?? 0;
+      document.getElementById("fNotes").value = h.notes || "";
+      const obs = h.obstacles || [];
+      document.querySelectorAll("#obstaclesGroup input").forEach(cb => cb.checked = obs.includes(cb.value));
+      modalBackdrop.classList.add("open");
+    };
+
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+
+    houseForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const id = document.getElementById("fId").value || "h-" + Date.now();
+      const obstacles = Array.from(document.querySelectorAll("#obstaclesGroup input:checked")).map(cb => cb.value);
+
+      const data = {
+        id,
+        name: document.getElementById("fName").value.trim(),
+        price: document.getElementById("fPrice").value ? Number(document.getElementById("fPrice").value) : null,
+        floor: document.getElementById("fFloor").value.trim(),
+        lat: parseFloat(document.getElementById("fLat").value) || DEFAULT_LAT,
+        lon: parseFloat(document.getElementById("fLon").value) || DEFAULT_LON,
+        exposure: document.getElementById("fExposure").value,
+        humidity: Number(document.getElementById("fHumidity").value),
+        winterHours: parseFloat(document.getElementById("fWinterHrs").value) || 0,
+        summerHours: parseFloat(document.getElementById("fSummerHrs").value) || 0,
+        obstacles,
+        notes: document.getElementById("fNotes").value.trim()
+      };
+
+      const idx = houses.findIndex(x => x.id === id);
+      if (idx >= 0) {
+        houses[idx] = { ...houses[idx], ...data };
+        showToast("Casa aggiornata");
+      } else {
+        houses.unshift({ ...data, selectedSeason: "win", compare: true });
+        showToast("Casa aggiunta");
+      }
+
+      saveHouses();
+      closeModal();
+      render();
     });
-    scheduleNotifications();
+
+    /* GPS attuale */
+    document.getElementById("btnUseGps").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("GPS non supportato da questo browser");
+        return;
+      }
+      showToast("Rilevamento posizione...");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById("fLat").value = pos.coords.latitude.toFixed(4);
+          document.getElementById("fLon").value = pos.coords.longitude.toFixed(4);
+          showToast("Coordinate GPS aggiornate");
+        },
+        () => showToast("Impossibile ottenere la posizione GPS"),
+        { timeout: 8000 }
+      );
+    });
+
+    /* ============================================================
+       ESPORTA / IMPORTA JSON
+       ============================================================ */
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(houses, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `solecasa-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON esportato");
+    });
+
+    document.getElementById("btnImport").addEventListener("click", () => {
+      document.getElementById("fileImport").click();
+    });
+
+    document.getElementById("fileImport").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed)) throw new Error("Formato non valido");
+          houses = parsed;
+          saveHouses();
+          render();
+          showToast(`Importate ${houses.length} case`);
+        } catch (err) {
+          showToast("Errore: file JSON non valido");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    /* ============================================================
+       TEMA CHIARO / SCURO
+       ============================================================ */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      document.getElementById("iconMoon").classList.toggle("hidden", theme === "dark");
+      document.getElementById("iconSun").classList.toggle("hidden", theme !== "dark");
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    /* ============================================================
+       EVENTI UI
+       ============================================================ */
+    document.getElementById("btnAdd").addEventListener("click", openAddModal);
+    document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+    document.getElementById("btnCancelModal").addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", e => { if (e.target === modalBackdrop) closeModal(); });
+
+    document.getElementById("filterExposure").addEventListener("change", renderCards);
+    document.getElementById("sortBy").addEventListener("change", renderCards);
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        document.getElementById("viewCards").classList.toggle("hidden", activeTab !== "cards");
+        document.getElementById("cardsFilters").classList.toggle("hidden", activeTab !== "cards");
+        document.getElementById("viewCompare").classList.toggle("hidden", activeTab !== "compare");
+      });
+    });
+
+    /* AVVIO */
+    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(savedTheme);
+    loadHouses();
+    render();
   </script>
-  <!-- FINE NOTIFICHE -->
 </body>
 </html>
