@@ -6,54 +6,52 @@
   <title>SoleCasa — Confronto Esposizione Solare</title>
   <style>
     /* ============================================================
-       DESIGN TOKENS (Reference 2: caldi neutri + ambra + dark)
+       DESIGN TOKENS & TEMA (Chiari caldi neutri + supporto Dark Mode)
        ============================================================ */
     :root {
-      --bg: #f6f4f0;
+      --bg: #fffdd0;
       --bg-elev: #ffffff;
-      --bg-soft: #efece6;
-      --text: #1c1e1d;
-      --text-muted: #6c706d;
-      --border: #e6e2da;
-      --accent: #e5961a;
-      --accent-hover: #c97d0b;
-      --accent-soft: #fef3dc;
-      --accent-text: #9a5b00;
-      --dock-bg: #1b1c1b;
-      --dock-text: #f5f3ee;
+      --bg-soft: #fdf0b0;
+      --text: #2b1a0d;
+      --text-muted: #6b4a2f;
+      --border: #f3e3a3;
+      --accent: #895129;         /* Ambra solare */
+      --accent-hover: #6e401f;
+      --accent-soft: #f9e076;
+      --accent-text: #895129;
       --good: #15803d;
       --good-bg: #dcfce7;
-      --mid: #b45309;
-      --mid-bg: #fef3c7;
+      --mid: #6e401f;
+      --mid-bg: #f9e076;
       --bad: #b91c1c;
       --bad-bg: #fee2e2;
       --danger: #dc2626;
-      --shadow: 0 6px 24px rgba(28, 30, 29, 0.05);
-      --radius: 22px;
+      --shadow: 0 6px 16px rgba(137, 81, 41, 0.18);
+      --shadow-sm: 0 3px 9px rgba(137, 81, 41, 0.16);
+      --radius: 26px;
       --radius-sm: 14px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     }
 
     [data-theme="dark"] {
-      --bg: #121413;
-      --bg-elev: #1a1e1c;
-      --bg-soft: #242926;
-      --text: #f4f2ec;
-      --text-muted: #a3a8a4;
-      --border: #2e3531;
+      --bg: #121513;
+      --bg-elev: #1b201d;
+      --bg-soft: #252c28;
+      --text: #f3f1eb;
+      --text-muted: #a3ada6;
+      --border: #313a34;
       --accent: #f59e0b;
       --accent-hover: #fbbf24;
       --accent-soft: rgba(245, 158, 11, 0.16);
       --accent-text: #fcd34d;
-      --dock-bg: #0c0d0c;
-      --dock-text: #f4f2ec;
       --good: #4ade80;
       --good-bg: rgba(74, 222, 128, 0.15);
       --mid: #fbbf24;
       --mid-bg: rgba(251, 191, 36, 0.15);
       --bad: #f87171;
       --bad-bg: rgba(248, 113, 113, 0.15);
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      --shadow-sm: none;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -64,21 +62,21 @@
       color: var(--text);
       line-height: 1.45;
       min-height: 100vh;
-      padding-bottom: 104px;
+      padding-bottom: 64px;
       -webkit-font-smoothing: antialiased;
     }
 
     /* ============================================================
-       HEADER
+       HEADER & NAVIGAZIONE
        ============================================================ */
     header {
       position: sticky;
       top: 0;
       z-index: 40;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
     }
 
     .container {
@@ -106,24 +104,24 @@
     .brand-icon {
       width: 38px;
       height: 38px;
-      border-radius: 999px;
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      color: var(--accent);
+      border-radius: 12px;
+      background: #ffc107;
+      color: #2b1a0d;
       display: grid;
       place-items: center;
+      box-shadow: 0 4px 12px rgba(137, 81, 41, 0.28);
       flex-shrink: 0;
     }
 
     .brand h1 {
       font-size: 1.15rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.1;
     }
 
     .brand p {
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--text-muted);
     }
 
@@ -139,41 +137,31 @@
        ============================================================ */
     button, .btn {
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.875rem;
       font-weight: 600;
-      border-radius: 999px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--bg-elev);
       color: var(--text);
-      padding: 9px 14px;
+      padding: 9px 13px;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       transition: all 0.16s ease;
-      min-height: 38px;
+      min-height: 40px;
     }
 
     button:hover { background: var(--bg-soft); }
-    button:active { transform: scale(0.98); }
+    button:active { transform: translateY(1px); }
 
     .btn-primary {
-      background: var(--bg-elev);
-      border-color: var(--border);
-      color: var(--text);
-    }
-    .btn-primary:hover {
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .btn-accent {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
     }
-    .btn-accent:hover {
+    .btn-primary:hover {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
     }
@@ -186,24 +174,26 @@
 
     .btn-danger {
       color: var(--danger);
-      border-color: color-mix(in srgb, var(--danger) 28%, var(--border));
+      border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
     }
-    .btn-danger:hover { background: var(--bad-bg); }
+    .btn-danger:hover {
+      background: var(--bad-bg);
+    }
 
     .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      min-height: 32px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      min-height: 34px;
     }
 
     input, select, textarea {
       font-family: inherit;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       width: 100%;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      background: var(--bg-elev);
+      background: var(--bg);
       color: var(--text);
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -218,44 +208,45 @@
 
     label {
       display: block;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 5px;
     }
 
     /* ============================================================
-       TOOLBAR & FILTRI
+       TOOLBAR & TABS
        ============================================================ */
     .toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin: 18px 0 14px;
+      margin: 20px 0 16px;
       flex-wrap: wrap;
     }
 
     .tabs {
       display: inline-flex;
-      background: var(--bg-elev);
+      background: var(--bg-soft);
       padding: 4px;
-      border-radius: 999px;
+      border-radius: 12px;
       border: 1px solid var(--border);
     }
 
     .tab-btn {
       border: none;
       background: transparent;
-      padding: 7px 14px;
-      min-height: 34px;
-      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: 9px;
       color: var(--text-muted);
     }
 
     .tab-btn.active {
-      background: var(--accent);
-      color: #fff;
+      background: var(--bg-elev);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
 
     .filters {
@@ -267,9 +258,8 @@
 
     .filters select {
       width: auto;
-      padding: 7px 13px;
-      font-size: 0.82rem;
-      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
       background: var(--bg-elev);
     }
 
@@ -286,11 +276,16 @@
       background: var(--bg-elev);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
+      padding: 16px;
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
       gap: 14px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .card:hover {
+      border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
     }
 
     .card-top {
@@ -301,44 +296,39 @@
     }
 
     .card-title {
-      font-size: 1.06rem;
+      font-size: 1.05rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
       line-height: 1.25;
     }
 
     .card-meta {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-muted);
       margin-top: 3px;
     }
 
     .score-badge {
       flex-shrink: 0;
-      border-radius: 999px;
-      padding: 6px 12px;
+      border-radius: 12px;
+      padding: 6px 10px;
       text-align: center;
-      font-weight: 700;
-      font-size: 0.78rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      min-width: 62px;
+      font-weight: 800;
     }
 
-    .score-badge .num { font-size: 0.84rem; line-height: 1; }
-    .score-badge .lbl { font-size: 0.72rem; opacity: 0.92; }
-    .score-good { background: var(--accent-soft); color: var(--accent-text); }
-    .score-mid  { background: var(--mid-bg); color: var(--mid); }
-    .score-bad  { background: var(--bg-soft); color: var(--text-muted); }
+    .score-badge .num { font-size: 1.25rem; line-height: 1; }
+    .score-badge .lbl { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.85; }
+    .score-good { background: var(--good-bg); color: var(--good); }
+    .score-mid  { background: var(--mid-bg);  color: var(--mid); }
+    .score-bad  { background: var(--bad-bg);  color: var(--bad); }
 
     .card-visual {
       display: grid;
       grid-template-columns: 112px 1fr;
-      gap: 12px;
+      gap: 14px;
       align-items: center;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      background: var(--bg-soft);
+      border-radius: 12px;
       padding: 12px;
     }
 
@@ -352,38 +342,38 @@
     .astro-stats {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 8px;
     }
 
     .stat {
       background: var(--bg-elev);
-      border-radius: 12px;
+      border-radius: 9px;
       padding: 7px 9px;
       border: 1px solid var(--border);
     }
 
-    .stat-k { font-size: 0.66rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .stat-k { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
     .stat-v { font-size: 0.88rem; font-weight: 700; margin-top: 1px; }
 
     .season-pills {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
+      gap: 5px;
     }
 
     .season-pill {
-      padding: 6px 6px;
-      font-size: 0.74rem;
-      min-height: 32px;
-      border-radius: 999px;
+      padding: 5px 4px;
+      font-size: 0.72rem;
+      min-height: 30px;
+      border-radius: 8px;
       background: var(--bg);
       color: var(--text-muted);
       border: 1px solid var(--border);
     }
 
     .season-pill.active {
-      background: var(--accent);
-      color: #fff;
+      background: var(--accent-soft);
+      color: var(--accent-text);
       border-color: var(--accent);
       font-weight: 700;
     }
@@ -397,26 +387,26 @@
     .chip {
       font-size: 0.74rem;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 4px 8px;
       border-radius: 999px;
-      background: var(--bg);
+      background: var(--bg-soft);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
     .chip-warn {
-      background: var(--accent-soft);
-      color: var(--accent-text);
+      background: var(--mid-bg);
+      color: var(--mid);
       border-color: transparent;
     }
 
     .card-notes {
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       color: var(--text-muted);
       background: var(--bg);
-      border-radius: 14px;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      border: 1px dashed var(--border);
     }
 
     .card-footer {
@@ -442,103 +432,25 @@
     .compare-toggle input { width: 17px; height: 17px; accent-color: var(--accent); cursor: pointer; }
 
     /* ============================================================
-       VISTA CONFRONTO (griglia card in stile reference)
+       VISTA CONFRONTO
        ============================================================ */
-    .cmp { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; }
-    .cmp-box {
-      background: var(--bg-elev);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 16px;
-    }
-    .cmp-box h3 {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
+    .cmp { display: flex; flex-direction: column; gap: 14px; max-width: 660px; margin: 0 auto; }
+    .cmp-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; }
+    .cmp-box h3 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-text); margin-bottom: 6px; }
     .cmp-box .season-pills { margin-bottom: 10px; }
-    .cmp-row { padding: 10px 0; border-top: 1px solid var(--border); }
+    .cmp-row { padding: 9px 0; border-top: 1px solid var(--border); }
     .cmp-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 0.9rem; }
     .cmp-line > span:last-child { text-align: right; }
-    .cmp-bar { height: 10px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; margin: 7px 0 4px; }
-    .cmp-bar div { height: 100%; background: var(--accent); border-radius: 99px; }
+    .cmp-bar { height: 10px; border-radius: 99px; background: var(--bg-soft); overflow: hidden; margin: 6px 0 4px; }
+    .cmp-bar div { height: 100%; background: var(--accent); }
     .cmp-sub { font-size: 0.8rem; color: var(--text-muted); }
     .cmp-row summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; }
     .cmp-row details p { font-size: 0.85rem; color: var(--text-muted); margin-top: 6px; white-space: pre-line; }
 
-    .cmp-grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-    @media (max-width: 560px) {
-      .cmp-grid-2 { grid-template-columns: 1fr; }
-    }
-    .cmp-mini-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      padding: 5px 0;
-      border-top: 1px dashed var(--border);
-    }
-    .cmp-mini-row:first-of-type { border-top: none; }
-
     .humidity-dots {
       display: inline-flex;
-      gap: 2px;
-      font-size: 0.85rem;
-      color: var(--accent);
-    }
-
-    /* ============================================================
-       BOTTOM DOCK (Reference 2)
-       ============================================================ */
-    .bottom-dock {
-      position: fixed;
-      left: 50%;
-      bottom: 18px;
-      transform: translateX(-50%);
-      z-index: 60;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px;
-      border-radius: 999px;
-      background: var(--dock-bg);
-      color: var(--dock-text);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
-    }
-
-    .dock-btn {
-      border: none;
-      background: transparent;
-      color: var(--dock-text);
-      width: 44px;
-      height: 44px;
-      min-height: 44px;
-      padding: 0;
-      border-radius: 999px;
-      position: relative;
-    }
-    .dock-btn:hover { background: rgba(255, 255, 255, 0.12); }
-    .dock-btn.active { background: var(--accent); color: #fff; }
-    .dock-badge {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 4px;
-      border-radius: 999px;
-      background: var(--bg-elev);
-      color: var(--text);
-      font-size: 0.65rem;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
+      gap: 3px;
+      font-size: 0.95rem;
     }
 
     /* ============================================================
@@ -568,14 +480,14 @@
       max-width: 660px;
       max-height: 92vh;
       overflow-y: auto;
-      border-radius: 26px 26px 0 0;
+      border-radius: 20px 20px 0 0;
       border: 1px solid var(--border);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       padding: 20px;
     }
 
     @media (min-width: 680px) {
-      .modal { border-radius: 26px; padding: 24px; }
+      .modal { border-radius: 20px; padding: 24px; }
     }
 
     .modal-header {
@@ -587,7 +499,7 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .modal-header h2 { font-size: 1.15rem; font-weight: 700; }
+    .modal-header h2 { font-size: 1.15rem; font-weight: 800; }
 
     .form-grid {
       display: grid;
@@ -601,12 +513,15 @@
     }
 
     .section-title {
-      font-size: 0.76rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-muted);
+      color: var(--accent-text);
       margin: 16px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .checkbox-grid {
@@ -619,8 +534,8 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 7px 12px;
-      border-radius: 999px;
+      padding: 7px 11px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       font-size: 0.82rem;
@@ -656,13 +571,13 @@
 
     .toast {
       position: fixed;
-      bottom: 78px;
+      bottom: 20px;
       left: 50%;
       transform: translateX(-50%) translateY(20px);
-      background: var(--dock-bg);
-      color: var(--dock-text);
+      background: #1f2421;
+      color: #fff;
       padding: 10px 16px;
-      border-radius: 999px;
+      border-radius: 12px;
       font-size: 0.85rem;
       font-weight: 600;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
@@ -670,6 +585,11 @@
       pointer-events: none;
       transition: all 0.22s ease;
       z-index: 200;
+    }
+
+    [data-theme="dark"] .toast {
+      background: #f3f1eb;
+      color: #121513;
     }
 
     .toast.show {
@@ -680,23 +600,59 @@
     .hidden { display: none !important; }
 
     /* Profilo montagne */
-    .horizon { background: var(--bg); border: 1px solid var(--border); border-radius: 18px; padding: 12px; }
+    .horizon { background: var(--bg-soft); border-radius: 12px; padding: 10px; }
     .horizon svg { display: block; width: 100%; height: auto; }
     .horizon-info { font-size: 0.75rem; color: var(--text-muted); margin: 6px 0 8px; }
     .horizon-info a { color: inherit; }
-    .horizon-sun { font-size: 0.88rem; margin-top: 8px; }
+    .horizon-sun { font-size: 0.9rem; margin-top: 8px; }
     .horizon-sun ul { list-style: none; margin-top: 4px; }
     .horizon-sun li { padding: 5px 0; border-top: 1px solid var(--border); }
 
     /* Data libera e pianta della casa */
     .date-row { display: flex; align-items: center; gap: 10px; }
     .date-row label { margin: 0; white-space: nowrap; }
-    .date-row input { padding: 6px 12px; border-radius: 999px; }
+    .date-row input { padding: 6px 10px; }
     .date-row input.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); font-weight: 700; }
     .plan svg { display: block; width: 220px; max-width: 100%; margin: 0 auto; }
     .plan input[type="range"] { padding: 0; border: none; box-shadow: none; accent-color: var(--accent); background: transparent; }
     .plan .chips { margin-top: 8px; justify-content: center; }
     .plan .chips button.on { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent); }
+
+    /* Nuova grafica: ombre leggere e angoli morbidi */
+    button, .btn, .stat, .horizon, .card-visual { box-shadow: var(--shadow-sm); }
+    .btn-ghost, .tab-btn:not(.active) { box-shadow: none; }
+    .card-visual, .horizon { border-radius: 18px; }
+    .stat { border-radius: 14px; }
+    .tabs { border-radius: 18px; }
+    .tab-btn { border-radius: 14px; }
+
+    /* Schermata principale: ore di sole in grande */
+    .card-open { border-radius: 99px; flex-shrink: 0; }
+    .card-details { display: flex; flex-direction: column; gap: 14px; }
+    .score-row { display: flex; align-items: center; gap: 12px; }
+    .sun-hero { background: var(--accent-soft); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+    .sun-sub { font-size: 0.85rem; font-weight: 600; }
+    .sun-hours { font-size: 3.25rem; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+    .sun-times { font-size: 1.05rem; }
+    .sun-bar { align-self: stretch; height: 22px; border-radius: 99px; overflow: hidden; margin-top: 4px;
+      background: repeating-linear-gradient(110deg, var(--bg-elev) 0 6px, transparent 6px 11px); }
+    .sun-bar div { height: 100%; background: repeating-linear-gradient(110deg, var(--accent) 0 6px, transparent 6px 11px); }
+
+    /* Barra in basso e menu Altro */
+    body { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+    .bottom-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 60; display: flex; gap: 10px; }
+    .nav-btn, .nav-btn.tab-btn { position: relative; width: 64px; height: 64px; padding: 0; border-radius: 50%;
+      background: var(--bg-elev); border: 1px solid var(--border); color: var(--text); box-shadow: var(--shadow); }
+    .nav-btn.active, .nav-btn.tab-btn.active, .nav-btn.active:hover { background: var(--accent); border-color: var(--accent); color: var(--bg-elev); box-shadow: var(--shadow); }
+    .nav-count { position: absolute; top: -2px; right: -2px; min-width: 22px; height: 22px; border-radius: 11px; background: #ffc107;
+      color: #2b1a0d; font-size: 0.75rem; line-height: 22px; }
+    .more-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(43, 26, 13, 0.4); display: flex; align-items: flex-end;
+      justify-content: center; padding: 0 16px calc(100px + env(safe-area-inset-bottom)); }
+    .more-sheet { width: 100%; max-width: 420px; background: var(--bg-elev); border-radius: var(--radius); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow); }
+    .more-sheet button, .more-sheet .tab-btn { color: var(--text); min-height: 50px; font-size: 1rem; justify-content: flex-start; padding: 12px 16px; border: 1px solid var(--border); }
+    .toast { bottom: calc(98px + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body>
@@ -706,7 +662,7 @@
     <div class="container header-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
           </svg>
@@ -717,36 +673,12 @@
         </div>
       </div>
 
-      <div class="header-actions">
-        <button id="btnExport" class="btn-sm" title="Esporta backup JSON">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span>Esporta</span>
-        </button>
-        <button id="btnImport" class="btn-sm" title="Importa backup JSON">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Importa</span>
-        </button>
-        <input id="fileImport" type="file" accept="application/json" class="hidden" />
-        <button id="btnTheme" class="btn-sm" title="Cambia tema chiaro/scuro" aria-label="Cambia tema">
-          <svg id="iconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-          <svg id="iconSun" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-        </button>
-        <button id="btnAdd" class="btn-accent btn-sm">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-          <span>Nuova casa</span>
-        </button>
-      </div>
     </div>
   </header>
 
   <!-- CONTENUTO PRINCIPALE -->
   <main class="container">
     <div class="toolbar">
-      <div class="tabs" role="tablist">
-        <button class="tab-btn active" data-tab="cards" role="tab">Schede (<span id="countAll">0</span>)</button>
-        <button class="tab-btn" data-tab="compare" role="tab">Confronta (<span id="countCompare">0</span>)</button>
-      </div>
-
       <div class="filters" id="cardsFilters">
         <select id="filterExposure" aria-label="Filtra per esposizione">
           <option value="ALL">Tutte le esposizioni</option>
@@ -776,20 +708,6 @@
     <!-- VISTA CONFRONTO -->
     <section id="viewCompare" class="hidden"></section>
   </main>
-
-  <!-- DOCK INFERIORE -->
-  <nav class="bottom-dock" aria-label="Navigazione rapida">
-    <button type="button" class="dock-btn active" data-dock="cards" title="Schede">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-    </button>
-    <button type="button" class="dock-btn" data-dock="compare" title="Confronta">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
-      <span class="dock-badge" id="dockCompareCount">0</span>
-    </button>
-    <button type="button" class="dock-btn" data-dock="add" title="Nuova casa">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    </button>
-  </nav>
 
   <!-- MODALE AGGIUNGI / MODIFICA CASA -->
   <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -898,11 +816,46 @@
 
         <div class="modal-footer">
           <button type="button" id="btnCancelModal">Annulla</button>
-          <button type="submit" class="btn-accent">Salva casa</button>
+          <button type="submit" class="btn-primary">Salva casa</button>
         </div>
       </form>
     </div>
   </div>
+
+  <!-- MENU ALTRO -->
+  <div id="moreBackdrop" class="more-backdrop hidden">
+    <div class="more-sheet" role="dialog" aria-label="Altro">
+      <button type="button" class="tab-btn" data-tab="compare"><span>Confronta le case (<span id="countCompare">0</span>)</span></button>
+      <button id="btnExport" class="btn-sm" title="Esporta backup JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Esporta backup</span>
+        </button>
+      <button id="btnImport" class="btn-sm" title="Importa backup JSON">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Importa backup</span>
+        </button>
+      <input id="fileImport" type="file" accept="application/json" class="hidden" />
+      <button id="btnTheme" class="btn-sm" title="Cambia tema chiaro/scuro" aria-label="Cambia tema">
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="iconSun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <span>Tema chiaro / scuro</span>
+        </button>
+    </div>
+  </div>
+
+  <!-- BARRA IN BASSO -->
+  <nav class="bottom-bar" aria-label="Menu principale">
+    <button type="button" class="nav-btn tab-btn active" data-tab="cards" aria-label="Case">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7v9H4z"/></svg>
+      <span class="nav-count" id="countAll">0</span>
+    </button>
+    <button type="button" id="btnAdd" class="nav-btn" aria-label="Nuova casa">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+    <button type="button" id="btnMore" class="nav-btn" aria-label="Altro" aria-expanded="false">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>
+    </button>
+  </nav>
 
   <!-- TOAST -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -915,9 +868,10 @@
     const THEME_KEY = "solecasa_theme_v1";
     const COMPARE_KEY = "solecasa_compare_v1";
 
-    const DEFAULT_LAT = 45.88;
+    const DEFAULT_LAT = 45.88; // Omegna / Nord Italia
     const DEFAULT_LON = 8.40;
 
+    // 4 date chiave (mese 1-12, giorno, offset fuso orario CET/CEST approssimato per Italia)
     const SEASONS = [
       { id: "win", label: "21 Dic", full: "Solstizio d'Inverno", dayOfYear: 355, tz: 1 },
       { id: "spr", label: "21 Mar", full: "Equinozio Primavera", dayOfYear: 80,  tz: 1 },
@@ -927,6 +881,7 @@
 
     const MONTHS = ["Gen", "Feb", "Mar", "Apr", "Mag", "Giu", "Lug", "Ago", "Set", "Ott", "Nov", "Dic"];
 
+    // Data scelta a mano: giorno dell'anno e ora legale (ultima domenica di marzo - ultima di ottobre)
     function customSeason(iso) {
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
       if (!m) return null;
@@ -964,6 +919,7 @@
       "Balcone profondo": 7
     };
 
+    // Dati di esempio al primo avvio
     const SAMPLE_HOUSES = [
       {
         id: "sample-1",
@@ -1003,7 +959,7 @@
     let activeTab = "cards";
 
     /* ============================================================
-       CALCOLO ASTRONOMICO SOLARE
+       CALCOLO ASTRONOMICO SOLARE (JS puro, formule NOAA semplificate)
        ============================================================ */
     function degToRad(d) { return (d * Math.PI) / 180; }
     function radToDeg(r) { return (r * 180) / Math.PI; }
@@ -1025,7 +981,11 @@
     function calcSolarData(lat, lon, season) {
       const N = season.dayOfYear;
       const tz = season.tz;
+
+      // Angolo frazionario dell'anno (rad)
       const gamma = ((2 * Math.PI) / 365) * (N - 1);
+
+      // Equazione del tempo (minuti)
       const eqTime = 229.18 * (
         0.000075 +
         0.001868 * Math.cos(gamma) -
@@ -1033,6 +993,8 @@
         0.014615 * Math.cos(2 * gamma) -
         0.040849 * Math.sin(2 * gamma)
       );
+
+      // Declinazione solare (rad)
       const decl =
         0.006918 -
         0.399912 * Math.cos(gamma) +
@@ -1043,19 +1005,26 @@
         0.00148 * Math.sin(3 * gamma);
 
       const latRad = degToRad(lat);
+      // Angolo di alba/tramonto con rifrazione standard (90.833°)
       const cosHa =
         Math.cos(degToRad(90.833)) / (Math.cos(latRad) * Math.cos(decl)) -
         Math.tan(latRad) * Math.tan(decl);
+
       const clampedCosHa = Math.max(-1, Math.min(1, cosHa));
       const haDeg = radToDeg(Math.acos(clampedCosHa));
 
+      // Mezzogiorno solare locale (ore)
       const solarNoonMin = 720 - 4 * lon - eqTime + tz * 60;
       const solarNoon = solarNoonMin / 60;
+
       const daylightHrs = (2 * haDeg) / 15;
       const sunrise = solarNoon - daylightHrs / 2;
       const sunset = solarNoon + daylightHrs / 2;
+
+      // Altezza massima del sole a mezzogiorno (gradi)
       const maxAlt = 90 - Math.abs(lat - radToDeg(decl));
 
+      // Azimut teorico alba e tramonto (0=Nord, 90=Est, 180=Sud, 270=Ovest)
       const cosAzSunrise = Math.max(-1, Math.min(1,
         (Math.sin(decl) - Math.sin(latRad) * Math.sin(degToRad(-0.833))) /
         (Math.cos(latRad) * Math.cos(degToRad(-0.833)))
@@ -1076,13 +1045,22 @@
       };
     }
 
+    /* ============================================================
+       INDICE SOLE & LUCE (0–100)
+       ============================================================ */
     function calcSunScore(h) {
       const expScore = EXPOSURE_BASE_SCORE[h.exposure] ?? 50;
+      // Sole inverno: peso principale (7+ ore = 100 punti)
       const winterScore = Math.min(100, (Number(h.winterHours || 0) / 7) * 100);
+      // Sole estate: peso secondario (10+ ore = 100 punti)
       const summerScore = Math.min(100, (Number(h.summerHours || 0) / 10) * 100);
+
       let total = expScore * 0.35 + winterScore * 0.50 + summerScore * 0.15;
+
+      // Penalità ostacoli
       const penalty = (h.obstacles || []).reduce((acc, o) => acc + (OBSTACLE_PENALTY[o] || 0), 0);
       total -= penalty * 0.6;
+
       return Math.round(Math.max(0, Math.min(100, total)));
     }
 
@@ -1092,16 +1070,24 @@
       return "score-bad";
     }
 
+    /* ============================================================
+       SVG BUSSOLA SOLARE
+       ============================================================ */
     function polarToXY(cx, cy, r, azimuthDeg) {
       const rad = degToRad(azimuthDeg - 90);
-      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
     }
 
     function buildCompassSVG(exposure, azSunrise, azSunset) {
       const cx = 56, cy = 56, r = 42;
       const sr = polarToXY(cx, cy, r, azSunrise);
       const ss = polarToXY(cx, cy, r, azSunset);
+      // Arco diurno che passa sempre da Sud (180°) nell'emisfero Nord
       const largeArc = (azSunset - azSunrise) > 180 ? 1 : 0;
+
       const expAz = EXPOSURE_AZIMUTH[exposure] ?? 180;
       const expTip = polarToXY(cx, cy, r - 8, expAz);
       const wedgeLeft = polarToXY(cx, cy, r - 4, expAz - 22);
@@ -1109,14 +1095,27 @@
 
       return `
         <svg viewBox="0 0 112 112" width="108" height="108" aria-label="Bussola solare esposizione ${exposure}">
-          <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg-elev)" stroke="var(--border)" stroke-width="1.5" />
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--bg)" stroke="var(--border)" stroke-width="1.5" />
           <circle cx="${cx}" cy="${cy}" r="${r - 14}" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="2 3" />
-          <path d="M ${cx} ${cy} L ${wedgeLeft.x.toFixed(1)} ${wedgeLeft.y.toFixed(1)} A ${r - 4} ${r - 4} 0 0 1 ${wedgeRight.x.toFixed(1)} ${wedgeRight.y.toFixed(1)} Z" fill="var(--accent-soft)" />
-          <path d="M ${sr.x.toFixed(1)} ${sr.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${ss.x.toFixed(1)} ${ss.y.toFixed(1)}" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" />
-          <line x1="${cx}" y1="${cy}" x2="${expTip.x.toFixed(1)}" y2="${expTip.y.toFixed(1)}" stroke="var(--text)" stroke-width="2" stroke-linecap="round" />
+
+          <!-- Settore esposizione casa -->
+          <path d="M ${cx} ${cy} L ${wedgeLeft.x.toFixed(1)} ${wedgeLeft.y.toFixed(1)} A ${r - 4} ${r - 4} 0 0 1 ${wedgeRight.x.toFixed(1)} ${wedgeRight.y.toFixed(1)} Z"
+                fill="var(--accent-soft)" />
+
+          <!-- Arco solare alba -> tramonto -->
+          <path d="M ${sr.x.toFixed(1)} ${sr.y.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${ss.x.toFixed(1)} ${ss.y.toFixed(1)}"
+                fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" />
+
+          <!-- Freccia esposizione -->
+          <line x1="${cx}" y1="${cy}" x2="${expTip.x.toFixed(1)}" y2="${expTip.y.toFixed(1)}"
+                stroke="var(--text)" stroke-width="2" stroke-linecap="round" />
           <circle cx="${cx}" cy="${cy}" r="3" fill="var(--text)" />
+
+          <!-- Punti alba e tramonto -->
           <circle cx="${sr.x.toFixed(1)}" cy="${sr.y.toFixed(1)}" r="4" fill="#fbbf24" stroke="var(--bg-elev)" stroke-width="1.2" />
           <circle cx="${ss.x.toFixed(1)}" cy="${ss.y.toFixed(1)}" r="4" fill="#ea580c" stroke="var(--bg-elev)" stroke-width="1.2" />
+
+          <!-- Cardinali -->
           <text x="${cx}" y="10" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)">N</text>
           <text x="${cx}" y="108" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)">S</text>
           <text x="106" y="59" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-muted)">E</text>
@@ -1126,13 +1125,14 @@
     }
 
     /* ============================================================
-       PROFILO MONTAGNE
+       PROFILO MONTAGNE (quote: Open-Meteo, modello Copernicus 90 m)
        ============================================================ */
-    const HZ_STEP = 10;
-    const HZ_DIST = [100, 200, 300, 450, 600, 850, 1200, 1700, 2400, 3400, 4800, 6800, 9500, 13000, 18000, 25000];
+    const HZ_STEP = 10; // gradi tra una direzione e l'altra
+    const HZ_DIST = [100, 200, 300, 450, 600, 850, 1200, 1700, 2400, 3400, 4800, 6800, 9500, 13000, 18000, 25000]; // metri
     const EARTH_R = 6371000;
     const horizonLoading = new Set();
 
+    // Punto a una certa distanza (m) e direzione (0=Nord, 90=Est)
     function destPoint(lat, lon, az, dist) {
       const d = dist / EARTH_R, b = degToRad(az), f1 = degToRad(lat), l1 = degToRad(lon);
       const f2 = Math.asin(Math.sin(f1) * Math.cos(d) + Math.cos(f1) * Math.sin(d) * Math.cos(b));
@@ -1174,6 +1174,7 @@
         HZ_DIST.forEach(d => {
           const e = elev[k++];
           if (!Number.isFinite(e)) return;
+          // correzione per curvatura terrestre e rifrazione
           const drop = (d * d) / (2 * EARTH_R) * 0.87;
           max = Math.max(max, radToDeg(Math.atan2(e - eye - drop, d)));
         });
@@ -1182,6 +1183,7 @@
       return { lat, lon, angles };
     }
 
+    // Altezza dei monti in una direzione qualsiasi (interpolata tra due campioni)
     function horizonAt(angles, az) {
       const pos = (((az % 360) + 360) % 360) / HZ_STEP;
       const i = Math.floor(pos) % angles.length;
@@ -1189,24 +1191,31 @@
       return angles[i] + (angles[j] - angles[i]) * (pos - Math.floor(pos));
     }
 
+    // Percorso del sole minuto per minuto e intervalli in cui supera i monti
     function sunPath(lat, lon, season, angles) {
       const { decl, eqTime } = calcSolarData(lat, lon, season);
       const latRad = degToRad(lat);
-      const points = [];
+      const points = [], intervals = [];
+      let minutes = 0, open = null;
+
       for (let t = 0; t < 1440; t++) {
         const solarMin = t + eqTime + 4 * lon - season.tz * 60;
         const ha = degToRad(solarMin / 4 - 180);
         const sinAlt = Math.sin(latRad) * Math.sin(decl) + Math.cos(latRad) * Math.cos(decl) * Math.cos(ha);
         const alt = radToDeg(Math.asin(sinAlt));
         if (alt < -1) continue;
+
         const az = (radToDeg(Math.atan2(Math.sin(ha), Math.cos(ha) * Math.sin(latRad) - Math.tan(decl) * Math.cos(latRad))) + 180) % 360;
+        // bordo superiore del sole, con rifrazione atmosferica
         const refr = 1.02 / Math.tan(degToRad(alt + 10.3 / (alt + 5.11))) / 60;
         const seen = alt + refr + 0.266 > horizonAt(angles, az);
+
         points.push({ t, az, alt: Math.max(0, alt), seen });
       }
       return { points, ...sunIntervals(points, p => p.seen) };
     }
 
+    // Raggruppa in intervalli i minuti che soddisfano la condizione
     function sunIntervals(points, test) {
       const intervals = [];
       let minutes = 0, open = null;
@@ -1224,7 +1233,7 @@
     }
 
     /* ============================================================
-       PIANTA E FINESTRE
+       PIANTA E FINESTRE (lato i = rotazione + i * 90°)
        ============================================================ */
     let plan = { rot: 0, sides: [false, false, false, false] };
 
@@ -1240,6 +1249,7 @@
     }
 
     function renderPlan() {
+      // lati del quadrato non ruotato: alto, destra, basso, sinistra
       const lines = [[50, 50, 150, 50], [150, 50, 150, 150], [150, 150, 50, 150], [50, 150, 50, 50]];
       document.getElementById("planSvg").innerHTML = `
         <text x="100" y="14" text-anchor="middle" font-size="13" font-weight="700" fill="var(--text-muted)">N ↑</text>
@@ -1265,6 +1275,7 @@
       const rows = w.sides.map((on, i) => {
         if (!on) return "";
         const facing = w.rot + i * 90;
+        // il sole entra se supera i monti ed è davanti alla facciata (meno di 90°)
         const r = sunIntervals(path.points, p => p.seen && Math.abs(((p.az - facing + 540) % 360) - 180) < 90);
         return `<li><strong>${dirName(facing)}</strong>: ${r.minutes
           ? `${formatIntervals(r.intervals)} · ${formatDuration(r.minutes / 60)}`
@@ -1291,6 +1302,7 @@
         `<text x="${x(i * 90)}" y="${H - 5}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--text-muted)">${c}</text>`
       ).join("");
 
+      // tratteggio = sole nascosto, linea piena = sole che supera i monti
       const toXY = p => `${x(p.az).toFixed(1)},${y(p.alt).toFixed(1)}`;
       let solid = "", part = [];
       points.concat({ seen: false }).forEach(p => {
@@ -1301,7 +1313,7 @@
 
       return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profilo delle montagne e percorso del sole">
         ${grid}
-        <polygon points="${x(0)},${y(0)} ${line} ${x(360)},${y(0)}" fill="var(--text-muted)" fill-opacity="0.35" />
+        <polygon points="${x(0)},${y(0)} ${line} ${x(360)},${y(0)}" fill="var(--text-muted)" fill-opacity="0.55" />
         <polyline points="${points.map(toXY).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="3 3" />
         ${solid}
         ${card}
@@ -1366,7 +1378,10 @@
     function loadHouses() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) { houses = JSON.parse(raw); return; }
+        if (raw) {
+          houses = JSON.parse(raw);
+          return;
+        }
       } catch (e) {}
       houses = JSON.parse(JSON.stringify(SAMPLE_HOUSES));
       saveHouses();
@@ -1400,22 +1415,10 @@
     /* ============================================================
        RENDERING
        ============================================================ */
-    function setActiveTab(tab) {
-      activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-      document.querySelectorAll(".dock-btn[data-dock]").forEach(b => {
-        if (b.dataset.dock !== "add") b.classList.toggle("active", b.dataset.dock === tab);
-      });
-      document.getElementById("viewCards").classList.toggle("hidden", tab !== "cards");
-      document.getElementById("cardsFilters").classList.toggle("hidden", tab !== "cards");
-      document.getElementById("viewCompare").classList.toggle("hidden", tab !== "compare");
-    }
-
     function render() {
       document.getElementById("countAll").textContent = houses.length;
       const compareHouses = houses.filter(h => h.compare);
       document.getElementById("countCompare").textContent = compareHouses.length;
-      document.getElementById("dockCompareCount").textContent = compareHouses.length;
 
       renderCards();
       renderCompare(compareHouses);
@@ -1424,8 +1427,10 @@
     function getFilteredSortedHouses() {
       const exp = document.getElementById("filterExposure").value;
       const sort = document.getElementById("sortBy").value;
+
       let list = houses.slice();
       if (exp !== "ALL") list = list.filter(h => h.exposure === exp);
+
       list.sort((a, b) => {
         if (sort === "score_desc") return calcSunScore(b) - calcSunScore(a);
         if (sort === "score_asc")  return calcSunScore(a) - calcSunScore(b);
@@ -1437,11 +1442,47 @@
       return list;
     }
 
+    // Schede aperte (restano aperte anche quando la lista viene ridisegnata)
+    const openCards = new Set();
+
+    window.toggleCard = function(id) {
+      openCards.has(id) ? openCards.delete(id) : openCards.add(id);
+      renderCards();
+    };
+
+    // Riquadro in evidenza: ore di sole oltre i monti nella data scelta
+    function sunHero(h, season, solar) {
+      if (!hasHorizon(h)) {
+        const busy = horizonLoading.has(h.id);
+        return `<div class="sun-hero">
+          <div class="sun-sub">Sole oltre i monti non ancora calcolato</div>
+          <button type="button" class="btn-sm" ${busy ? "disabled" : ""} onclick="loadHorizon('${h.id}')">
+            ${busy ? "Calcolo in corso…" : "⛰ Calcola montagne"}</button>
+        </div>`;
+      }
+      const path = sunPath(h.horizon.lat, h.horizon.lon, season, h.horizon.angles.map(Number));
+      // barra: minuti di sole diretto sul totale dei minuti di luce
+      const pct = path.points.length ? Math.min(100, Math.round(path.minutes / path.points.length * 100)) : 0;
+      return `<div class="sun-hero">
+        <div class="sun-sub">Sole oltre i monti · ${season.label}</div>
+        <div class="sun-hours">${formatDuration(path.minutes / 60)}</div>
+        <div class="sun-times">${path.minutes ? formatIntervals(path.intervals) : "Il sole non supera i monti"}</div>
+        <div class="sun-bar"><div style="width:${pct}%"></div></div>
+      </div>`;
+    }
+
     function renderCards() {
       const container = document.getElementById("viewCards");
       const list = getFilteredSortedHouses();
+
       if (list.length === 0) {
-        container.innerHTML = `<div class="empty"><h3>Nessuna casa trovata</h3><p>Aggiungi una casa o cambia il filtro di esposizione.</p></div>`;
+        container.innerHTML = `
+          <div class="empty">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+            <h3>Nessuna casa trovata</h3>
+            <p>Aggiungi una casa con il pulsante "Nuova casa" o cambia il filtro di esposizione.</p>
+          </div>
+        `;
         return;
       }
 
@@ -1451,44 +1492,78 @@
         const solar = calcSolarData(Number(h.lat ?? DEFAULT_LAT), Number(h.lon ?? DEFAULT_LON), season);
         const obstacles = h.obstacles || [];
 
+        const open = openCards.has(h.id);
+
         return `
           <article class="card">
             <div class="card-top">
               <div>
                 <div class="card-title">${escapeHtml(h.name)}</div>
-                <div class="card-meta">${formatPrice(h.price)}${h.floor ? " · " + escapeHtml(h.floor) : ""} · Esp. <strong>${h.exposure}</strong></div>
+                <div class="card-meta">
+                  ${formatPrice(h.price)}${h.floor ? " · " + escapeHtml(h.floor) : ""} · Esp. <strong>${h.exposure}</strong>
+                </div>
               </div>
+              <button type="button" class="btn-sm card-open" aria-expanded="${open}" onclick="toggleCard('${h.id}')">
+                ${open ? "Chiudi" : "Apri"}
+              </button>
+            </div>
+
+            ${sunHero(h, season, solar)}
+
+            <div class="card-details ${open ? "" : "hidden"}">
+            <div class="score-row">
               <div class="score-badge ${scoreClass(score)}" title="Indice Sole & Luce (0-100)">
-                <span class="num">${score}%</span>
-                <span class="lbl">Sole</span>
+                <div class="num">${score}</div>
+                <div class="lbl">Sole</div>
               </div>
+              <div class="card-meta">Indice Sole, dalle ore inserite a mano</div>
             </div>
 
             <div class="season-pills">
-              ${SEASONS.map(s => `<button type="button" class="season-pill ${s.id === season.id ? "active" : ""}" onclick="setHouseSeason('${h.id}', '${s.id}')" title="${s.full}">${s.label}</button>`).join("")}
+              ${SEASONS.map(s => `
+                <button type="button" class="season-pill ${s.id === season.id ? "active" : ""}"
+                        onclick="setHouseSeason('${h.id}', '${s.id}')" title="${s.full}">
+                  ${s.label}
+                </button>
+              `).join("")}
             </div>
 
             <div class="date-row">
               <label for="date-${h.id}">Altra data</label>
-              <input type="date" id="date-${h.id}" class="${season.id === "custom" ? "active" : ""}" value="${season.id === "custom" ? escapeHtml(h.customDate) : ""}" onchange="setHouseDate('${h.id}', this.value)" />
+              <input type="date" id="date-${h.id}" class="${season.id === "custom" ? "active" : ""}"
+                     value="${season.id === "custom" ? escapeHtml(h.customDate) : ""}" onchange="setHouseDate('${h.id}', this.value)" />
             </div>
 
             <div class="card-visual">
-              <div class="compass-wrap">${buildCompassSVG(h.exposure, solar.azSunrise, solar.azSunset)}</div>
+              <div class="compass-wrap">
+                ${buildCompassSVG(h.exposure, solar.azSunrise, solar.azSunset)}
+              </div>
               <div class="astro-stats">
-                <div class="stat"><div class="stat-k">Alba</div><div class="stat-v">${solar.sunrise}</div></div>
-                <div class="stat"><div class="stat-k">Tramonto</div><div class="stat-v">${solar.sunset}</div></div>
-                <div class="stat"><div class="stat-k">Mezz. solare</div><div class="stat-v">${solar.solarNoon}</div></div>
-                <div class="stat"><div class="stat-k">Altezza max</div><div class="stat-v">${solar.maxAlt}°</div></div>
+                <div class="stat">
+                  <div class="stat-k">Alba</div>
+                  <div class="stat-v">${solar.sunrise}</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-k">Tramonto</div>
+                  <div class="stat-v">${solar.sunset}</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-k">Mezz. solare</div>
+                  <div class="stat-v">${solar.solarNoon}</div>
+                </div>
+                <div class="stat">
+                  <div class="stat-k">Altezza max</div>
+                  <div class="stat-v">${solar.maxAlt}°</div>
+                </div>
               </div>
             </div>
 
             ${horizonBlock(h)}
 
             <div class="chips">
-              <span class="chip">Inverno: <strong>${h.winterHours ?? 0}h</strong></span>
-              <span class="chip">Estate: <strong>${h.summerHours ?? 0}h</strong></span>
-              <span class="chip">Giorno: ${solar.daylight}</span>
+              <span class="chip">☀️ Inverno: <strong>${h.winterHours ?? 0}h</strong></span>
+              <span class="chip">🌤 Estate: <strong>${h.summerHours ?? 0}h</strong></span>
+              <span class="chip">⏱ Giorno: ${solar.daylight}</span>
               ${obstacles.map(o => `<span class="chip chip-warn">${escapeHtml(o)}</span>`).join("")}
             </div>
 
@@ -1504,20 +1579,26 @@
                 <button type="button" class="btn-sm btn-danger" onclick="deleteHouse('${h.id}')">Elimina</button>
               </div>
             </div>
+            </div>
           </article>
         `;
       }).join("")}</div>`;
     }
 
+    // Il profilo vale solo per le coordinate con cui è stato calcolato
     function hasHorizon(h) {
       const hz = h.horizon;
       return !!(hz && Array.isArray(hz.angles) && hz.angles.length === 360 / HZ_STEP &&
                 hz.lat === Number(h.lat ?? DEFAULT_LAT) && hz.lon === Number(h.lon ?? DEFAULT_LON));
     }
 
+    // Data unica per tutte le case del confronto
     function loadCompareDate() {
-      try { return JSON.parse(localStorage.getItem(COMPARE_KEY)) || { selectedSeason: "win" }; }
-      catch (e) { return { selectedSeason: "win" }; }
+      try {
+        return JSON.parse(localStorage.getItem(COMPARE_KEY)) || { selectedSeason: "win" };
+      } catch (e) {
+        return { selectedSeason: "win" };
+      }
     }
     let compareDate = loadCompareDate();
 
@@ -1532,7 +1613,12 @@
     function renderCompare(list) {
       const container = document.getElementById("viewCompare");
       if (list.length === 0) {
-        container.innerHTML = `<div class="empty"><h3>Nessuna casa selezionata per il confronto</h3><p>Spunta "Confronta" sulle schede da mettere a confronto.</p></div>`;
+        container.innerHTML = `
+          <div class="empty">
+            <h3>Nessuna casa selezionata per il confronto</h3>
+            <p>Torna alla scheda "Schede" e spunta "Confronta" sulle case che vuoi mettere fianco a fianco.</p>
+          </div>
+        `;
         return;
       }
 
@@ -1548,7 +1634,8 @@
         const name = `<strong>${escapeHtml(r.h.name)}</strong>`;
         if (r.minutes < 0) {
           const busy = horizonLoading.has(r.h.id);
-          return `<div class="cmp-row"><div class="cmp-line"><span>${name}</span><button type="button" class="btn-sm" ${busy ? "disabled" : ""} onclick="loadHorizon('${r.h.id}')">${busy ? "Calcolo in corso…" : "⛰ Calcola montagne"}</button></div></div>`;
+          return `<div class="cmp-row"><div class="cmp-line"><span>${name}</span>
+            <button type="button" class="btn-sm" ${busy ? "disabled" : ""} onclick="loadHorizon('${r.h.id}')">${busy ? "Calcolo in corso…" : "⛰ Calcola montagne"}</button></div></div>`;
         }
         return `<div class="cmp-row">
           <div class="cmp-line"><span>${name}</span><strong>${formatDuration(r.minutes / 60)}</strong></div>
@@ -1557,11 +1644,20 @@
         </div>`;
       }).join("");
 
-      const miniBox = (title, fn) => `
-        <div class="cmp-box">
-          <h3>${title}</h3>
-          ${list.map(h => `<div class="cmp-mini-row"><span>${escapeHtml(h.name)}</span><strong>${fn(h)}</strong></div>`).join("")}
-        </div>`;
+      const fields = [
+        { label: "Indice Sole (con ore stimate)", render: h => {
+            const v = calcSunScore(h);
+            return `<span class="score-badge ${scoreClass(v)}" style="display:inline-block; min-width:52px; padding:3px 9px;">${v}/100</span>`;
+          } },
+        { label: "Prezzo", render: h => `<strong>${formatPrice(h.price)}</strong>` },
+        { label: "Esposizione principale", render: h => `<strong>${escapeHtml(h.exposure)}</strong>` },
+        { label: "Piano", render: h => escapeHtml(h.floor || "—") },
+        { label: "Umidità / Freddo", render: h => {
+            const v = Math.min(5, Math.max(1, Number(h.humidity || 3)));
+            return `<span class="humidity-dots">${"●".repeat(v)}${"○".repeat(5 - v)}</span> ${v}/5`;
+          } },
+        { label: "Ostacoli", render: h => (h.obstacles && h.obstacles.length) ? h.obstacles.map(escapeHtml).join(", ") : "Nessuno" }
+      ];
 
       container.innerHTML = `
         <div class="cmp">
@@ -1572,21 +1668,18 @@
             </div>
             <div class="date-row" style="margin-bottom:10px;">
               <label for="cmpDate">Altra data</label>
-              <input type="date" id="cmpDate" class="${season.id === "custom" ? "active" : ""}" value="${season.id === "custom" ? escapeHtml(compareDate.customDate) : ""}" onchange="setCompareDate('custom', this.value)" />
+              <input type="date" id="cmpDate" class="${season.id === "custom" ? "active" : ""}"
+                     value="${season.id === "custom" ? escapeHtml(compareDate.customDate) : ""}" onchange="setCompareDate('custom', this.value)" />
             </div>
             ${sunHtml}
             <div class="cmp-sub">Barra piena = sole per tutto il giorno, senza monti.</div>
           </div>
 
-          <div class="cmp-grid-2">
-            ${miniBox("Indice Sole", h => calcSunScore(h) + "/100")}
-            ${miniBox("Prezzo", h => formatPrice(h.price))}
-            ${miniBox("Umidità / Freddo", h => {
-              const v = Math.min(5, Math.max(1, Number(h.humidity || 3)));
-              return `<span class="humidity-dots">${"●".repeat(v)}${"○".repeat(5 - v)}</span>`;
-            })}
-            ${miniBox("Ostacoli", h => (h.obstacles && h.obstacles.length) ? h.obstacles.join(", ") : "Nessuno")}
-          </div>
+          ${fields.map(f => `
+            <div class="cmp-box">
+              <h3>${f.label}</h3>
+              ${list.map(h => `<div class="cmp-row"><div class="cmp-line"><span>${escapeHtml(h.name)}</span><span>${f.render(h)}</span></div></div>`).join("")}
+            </div>`).join("")}
 
           <div class="cmp-box">
             <h3>Note visita</h3>
@@ -1597,13 +1690,46 @@
     }
 
     /* ============================================================
-       AZIONI, MODALE, STORAGE, TEMA
+       AZIONI UTENTE
        ============================================================ */
-    window.setHouseSeason = (id, seasonId) => { const h = houses.find(x => x.id === id); if (!h) return; h.selectedSeason = seasonId; saveHouses(); render(); };
-    window.setHouseDate = (id, value) => { const h = houses.find(x => x.id === id); if (!h) return; h.customDate = value; h.selectedSeason = customSeason(value) ? "custom" : "win"; saveHouses(); render(); };
-    window.toggleCompare = id => { const h = houses.find(x => x.id === id); if (!h) return; h.compare = !h.compare; saveHouses(); render(); };
-    window.deleteHouse = id => { const h = houses.find(x => x.id === id); if (!h || !confirm(`Eliminare "${h.name}"?`)) return; houses = houses.filter(x => x.id !== id); saveHouses(); render(); showToast("Casa eliminata"); };
+    window.setHouseSeason = function(id, seasonId) {
+      const h = houses.find(x => x.id === id);
+      if (!h) return;
+      h.selectedSeason = seasonId;
+      saveHouses();
+      render();
+    };
 
+    window.setHouseDate = function(id, value) {
+      const h = houses.find(x => x.id === id);
+      if (!h) return;
+      h.customDate = value;
+      h.selectedSeason = customSeason(value) ? "custom" : "win";
+      saveHouses();
+      render();
+    };
+
+    window.toggleCompare = function(id) {
+      const h = houses.find(x => x.id === id);
+      if (!h) return;
+      h.compare = !h.compare;
+      saveHouses();
+      render();
+    };
+
+    window.deleteHouse = function(id) {
+      const h = houses.find(x => x.id === id);
+      if (!h) return;
+      if (!confirm(`Eliminare "${h.name}"?`)) return;
+      houses = houses.filter(x => x.id !== id);
+      saveHouses();
+      render();
+      showToast("Casa eliminata");
+    };
+
+    /* ============================================================
+       MODALE FORM
+       ============================================================ */
     const modalBackdrop = document.getElementById("modalBackdrop");
     const houseForm = document.getElementById("houseForm");
 
@@ -1645,12 +1771,15 @@
       modalBackdrop.classList.add("open");
     };
 
-    function closeModal() { modalBackdrop.classList.remove("open"); }
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
 
     houseForm.addEventListener("submit", e => {
       e.preventDefault();
       const id = document.getElementById("fId").value || "h-" + Date.now();
       const obstacles = Array.from(document.querySelectorAll("#obstaclesGroup input:checked")).map(cb => cb.value);
+
       const data = {
         id,
         name: document.getElementById("fName").value.trim(),
@@ -1666,18 +1795,32 @@
         windows: cleanPlan(plan),
         notes: document.getElementById("fNotes").value.trim()
       };
+
       const idx = houses.findIndex(x => x.id === id);
-      if (idx >= 0) { houses[idx] = { ...houses[idx], ...data }; showToast("Casa aggiornata"); }
-      else { houses.unshift({ ...data, selectedSeason: "win", compare: true }); showToast("Casa aggiunta"); }
+      if (idx >= 0) {
+        houses[idx] = { ...houses[idx], ...data };
+        showToast("Casa aggiornata");
+      } else {
+        houses.unshift({ ...data, selectedSeason: "win", compare: true });
+        showToast("Casa aggiunta");
+      }
+
       saveHouses();
       closeModal();
       render();
     });
 
-    document.getElementById("fRot").addEventListener("input", e => { plan.rot = Number(e.target.value); renderPlan(); });
+    document.getElementById("fRot").addEventListener("input", e => {
+      plan.rot = Number(e.target.value);
+      renderPlan();
+    });
 
+    /* GPS attuale */
     document.getElementById("btnUseGps").addEventListener("click", () => {
-      if (!navigator.geolocation) { showToast("GPS non supportato"); return; }
+      if (!navigator.geolocation) {
+        showToast("GPS non supportato da questo browser");
+        return;
+      }
       showToast("Rilevamento posizione...");
       navigator.geolocation.getCurrentPosition(
         pos => {
@@ -1690,6 +1833,9 @@
       );
     });
 
+    /* ============================================================
+       ESPORTA / IMPORTA JSON
+       ============================================================ */
     document.getElementById("btnExport").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(houses, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -1701,7 +1847,10 @@
       showToast("Backup JSON esportato");
     });
 
-    document.getElementById("btnImport").addEventListener("click", () => document.getElementById("fileImport").click());
+    document.getElementById("btnImport").addEventListener("click", () => {
+      document.getElementById("fileImport").click();
+    });
+
     document.getElementById("fileImport").addEventListener("change", e => {
       const file = e.target.files[0];
       if (!file) return;
@@ -1709,14 +1858,22 @@
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed)) throw new Error();
-          houses = parsed; saveHouses(); render(); showToast(`Importate ${houses.length} case`);
-        } catch { showToast("Errore: file JSON non valido"); }
+          if (!Array.isArray(parsed)) throw new Error("Formato non valido");
+          houses = parsed;
+          saveHouses();
+          render();
+          showToast(`Importate ${houses.length} case`);
+        } catch (err) {
+          showToast("Errore: file JSON non valido");
+        }
       };
       reader.readAsText(file);
       e.target.value = "";
     });
 
+    /* ============================================================
+       TEMA CHIARO / SCURO
+       ============================================================ */
     function applyTheme(theme) {
       document.documentElement.setAttribute("data-theme", theme);
       document.getElementById("iconMoon").classList.toggle("hidden", theme === "dark");
@@ -1725,23 +1882,51 @@
     }
 
     document.getElementById("btnTheme").addEventListener("click", () => {
-      applyTheme((document.documentElement.getAttribute("data-theme") || "light") === "dark" ? "light" : "dark");
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
     });
 
+    /* ============================================================
+       EVENTI UI
+       ============================================================ */
     document.getElementById("btnAdd").addEventListener("click", openAddModal);
     document.getElementById("btnCloseModal").addEventListener("click", closeModal);
     document.getElementById("btnCancelModal").addEventListener("click", closeModal);
     modalBackdrop.addEventListener("click", e => { if (e.target === modalBackdrop) closeModal(); });
+
     document.getElementById("filterExposure").addEventListener("change", renderCards);
     document.getElementById("sortBy").addEventListener("change", renderCards);
 
-    document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => setActiveTab(btn.dataset.tab)));
-    document.querySelectorAll(".dock-btn[data-dock]").forEach(btn => btn.addEventListener("click", () => {
-      if (btn.dataset.dock === "add") openAddModal();
-      else setActiveTab(btn.dataset.dock);
-    }));
+    function toggleMore(open) {
+      document.getElementById("moreBackdrop").classList.toggle("hidden", !open);
+      document.getElementById("btnMore").setAttribute("aria-expanded", String(open));
+    }
 
-    applyTheme(localStorage.getItem(THEME_KEY) || "light");
+    function showTab(tab) {
+      activeTab = tab;
+      document.getElementById("viewCards").classList.toggle("hidden", tab !== "cards");
+      document.getElementById("cardsFilters").classList.toggle("hidden", tab !== "cards");
+      document.getElementById("viewCompare").classList.toggle("hidden", tab !== "compare");
+      document.querySelector(".nav-btn[data-tab='cards']").classList.toggle("active", tab === "cards");
+      document.getElementById("btnMore").classList.toggle("active", tab === "compare");
+      window.scrollTo(0, 0);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => { toggleMore(false); showTab(btn.dataset.tab); });
+    });
+    document.getElementById("btnMore").addEventListener("click", () => {
+      toggleMore(document.getElementById("moreBackdrop").classList.contains("hidden"));
+    });
+    // tocco fuori dal menu o su una sua voce: si chiude
+    document.getElementById("moreBackdrop").addEventListener("click", e => {
+      if (e.target.id === "moreBackdrop" || e.target.closest("button")) toggleMore(false);
+    });
+    document.getElementById("btnAdd").addEventListener("click", () => toggleMore(false));
+
+    /* AVVIO */
+    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(savedTheme);
     loadHouses();
     render();
   </script>
